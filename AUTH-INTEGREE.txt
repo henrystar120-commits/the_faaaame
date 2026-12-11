@@ -1,0 +1,13 @@
+FAME — AUTHENTIFICATION INTÉGRÉE
+================================
+La racine du site (/) affiche auth.html. Après une authentification API réussie, l'utilisateur est redirigé vers /app (index.html).
+
+Routes serveur présentes dans ce projet :
+- POST /api/auth/login
+- POST /api/auth/register
+- POST /api/auth/logout
+- GET /api/auth/me
+- POST /api/auth/forgot-password
+
+La page d'authentification expose aussi le manifeste PWA et enregistre le service worker afin que l'installation soit possible avant la connexion.
+Ne jamais stocker ou publier les mots de passe et jetons en clair.

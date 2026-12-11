@@ -1,0 +1,52 @@
+FAME — VERSION COMPLETE 1.1.1
+================================
+
+CE QUI EST RÉPARÉ
+----------------
+- Envoi direct des vidéos jusqu'à 100 Mo via Vercel Blob multipart.
+- Barre de progression réelle pendant le transfert.
+- Formats reconnus : MP4, WebM, MOV et M4V (selon les codecs compatibles avec le navigateur).
+- Lecture des vidéos distantes dans le fil et les profils ; la politique CSP autorise désormais le domaine Blob.
+- Vérification de la session FAME avant le transfert.
+- Enregistrement de la publication, de sa visibilité et de son lien vidéo dans F&T DATABASE.
+- Anti-double-clic côté interface et identifiant idempotent côté PostgreSQL.
+- Les boutons de commentaires/messages sont verrouillés pendant l'envoi.
+- Suppression d'une vidéo : le fichier Blob est supprimé avant la ligne PostgreSQL. Si le stockage échoue, la publication reste en place et l'utilisateur peut réessayer.
+- PWA : manifeste disponible dès la page de connexion, service worker enregistré avant connexion, installation PC / Android / iPhone.
+- Mise en page responsive pour mobile, tablette et grand écran.
+- Textes de confidentialité corrigés pour distinguer les données cloud des préférences locales.
+
+AVANT DEPLOIEMENT
+-----------------
+1. Dans Vercel > Storage, connecter un Blob Store au projet fame-gold.
+2. Vérifier que BLOB_READ_WRITE_TOKEN est créé dans l'environnement Production (et Preview si utilisé).
+3. Conserver DATABASE_URL, SESSION_SECRET et toutes les variables existantes F&T ID / F&T DATABASE.
+4. Installer les dépendances :
+   npm.cmd install
+5. Déployer :
+   npx.cmd vercel --prod
+
+GITHUB
+------
+- Décompresser le ZIP à la racine du dépôt FAME en conservant les chemins.
+- Commit / push. Si Vercel est relié à GitHub, le déploiement se lancera automatiquement.
+- Le ZIP ne contient aucun .env.local, .vercel, node_modules, .git ou secret.
+- Ne jamais ajouter DATABASE_URL, SESSION_SECRET, BLOB_READ_WRITE_TOKEN ou VERCEL_OIDC_TOKEN à GitHub.
+
+STOCKAGE
+--------
+- Comptes, profils, publications, liens vidéo, likes, commentaires, abonnements, notifications et messages : PostgreSQL F&T DATABASE.
+- Fichiers vidéo : Vercel Blob.
+- Le navigateur envoie les octets directement au stockage via l'API sécurisée ; ils ne traversent pas la fonction serverless de publication.
+- La limite applicative est de 100 Mo par fichier.
+
+PWA
+---
+- PC : Chrome / Edge > menu > Installer FAME.
+- Android : menu du navigateur > Installer l'application / Ajouter à l'écran d'accueil.
+- iPhone / iPad : Safari > Partager > Sur l'écran d'accueil.
+- Le service worker met en cache les fichiers statiques, jamais les réponses privées de l'API.
+
+À SAVOIR
+--------
+Le code a été contrôlé localement (syntaxe JS et JSON). Le déploiement et le fonctionnement réel du stockage ne peuvent être confirmés qu'après configuration de BLOB_READ_WRITE_TOKEN et tests sur le projet Vercel.

@@ -1,0 +1,10 @@
+FAME 1.1.1 — PROJET COMPLET
+===========================
+Décompresse toute l'archive à la racine du dépôt FAME en conservant les dossiers et chemins.
+
+Lis impérativement INSTALLATION_FAME_COMPLETE.txt avant le déploiement.
+Ne remplace pas les variables secrètes et ne publie jamais .env.local.
+
+Pour déployer après avoir connecté Vercel Blob :
+  npm.cmd install
+  npx.cmd vercel --prod

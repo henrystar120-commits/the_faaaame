@@ -1,0 +1,6 @@
+FAME 1.1.1 — AUTHENTIFICATION
+=============================
+La page d'authentification, les routes F&T ID, l'API sociale et la PWA sont incluses dans l'archive complète.
+
+Installer le projet complet en suivant INSTALLATION_FAME_COMPLETE.txt.
+Ne remplace pas .env.local et ne publie jamais les secrets.

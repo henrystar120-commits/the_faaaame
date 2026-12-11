@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0a18">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Fame ★ : vidéos courtes, communauté et publications synchronisées avec F&T DATABASE.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fame">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Fame ★">
+<meta property="og:description" content="Le fil qui t’explique tout.">
+<meta property="og:image" content="icon-512.png">
+<title>Fame ★</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0a18;--s1:#181530;--s2:#221e40;--s3:#2d2852;--tx:#fff;--mu:#a9a5c4;--c1:#ff5d7a;--c2:#ffb347;--v:#7b61ff;--ok:#35e0b0;--g:linear-gradient(135deg,#ff5d7a,#ffb347);--tab:84px;--bo:calc(var(--tab) + 10px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{display:flex;align-items:center;justify-content:center;color:var(--tx);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;background:radial-gradient(circle at 15% 10%,#2b1a58 0,transparent 45%),radial-gradient(circle at 90% 95%,#5a1f3a 0,transparent 40%),#05040c;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+input,textarea,select{font:inherit;color:inherit}
+#app{position:relative;width:min(100vw,430px);height:min(100dvh,900px);background:var(--bg);overflow:hidden}
+@media(min-width:500px){#app{border-radius:34px;box-shadow:0 30px 90px #000c,0 0 0 1px #ffffff22}}
+.logo{font-family:Pacifico,"Brush Script MT","Segoe Script",cursive;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-flex;align-items:center;gap:3px;line-height:1.2;padding-right:2px}
+.logo svg{fill:#ffc94d;stroke:none;filter:drop-shadow(0 0 6px #ffb34780);margin-top:-6px}
+.ts{position:absolute;inset:0;display:none;flex-direction:column;padding-bottom:var(--tab);background:var(--bg);z-index:15}
+.ts.on{display:flex}
+.scroll{flex:1;overflow-y:auto;padding-bottom:24px}
+.feed{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;background:#000;overscroll-behavior:contain}
+.feed::-webkit-scrollbar{display:none}
+.feed.vw{--bo:26px}
+.item{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#111}
+.media,.scene{position:absolute;inset:0}
+.media video{width:100%;height:100%;object-fit:cover;background:#000}.media.failed::after{content:"Cette vidéo ne peut pas être lue sur cet appareil.";position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:28px;text-align:center;color:#ddd;background:#080712;font-size:14px;line-height:1.5}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,#0008 0,transparent 24%,transparent 48%,#000c 100%);pointer-events:none}
+.tap{position:absolute;inset:0 76px 0 0}
+.scene{background:linear-gradient(165deg,var(--a),var(--b) 70%,var(--c));overflow:hidden}
+.scene i{position:absolute;border-radius:50%;display:block}
+.stitle{position:absolute;left:9%;right:9%;top:28%;text-align:center;font-weight:800;font-size:clamp(30px,9.5vw,42px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance;text-shadow:0 3px 22px #0007}
+.sh-orbs .o1{width:75%;aspect-ratio:1;left:-20%;top:8%;background:radial-gradient(circle,var(--c),transparent 68%);animation:drift 7s ease-in-out infinite alternate}
+.sh-orbs .o2{width:70%;aspect-ratio:1;right:-25%;bottom:12%;background:radial-gradient(circle,var(--a),transparent 68%);animation:drift 9s ease-in-out infinite alternate-reverse}
+.sh-orbs .o3{width:40%;aspect-ratio:1;left:35%;top:55%;background:radial-gradient(circle,#fff6,transparent 70%);animation:drift 5s ease-in-out infinite alternate}
+.sh-rings i{left:50%;top:44%;width:30%;aspect-ratio:1;border:3px solid #ffffff66;transform:translate(-50%,-50%);animation:ring 4.5s linear infinite}
+.sh-rings .o2{animation-delay:-1.5s}.sh-rings .o3{animation-delay:-3s}
+.sh-rays .o1{left:-50%;top:-30%;width:200%;height:200%;border-radius:0;background:repeating-conic-gradient(from 0deg at 50% 45%,#ffffff26 0 7deg,transparent 7deg 22deg);animation:spin 40s linear infinite}
+.sh-rays .o2{left:30%;top:36%;width:40%;aspect-ratio:1;background:radial-gradient(circle,#fffa,transparent 70%)}
+.sh-grid .o1{inset:0;border-radius:0;background:repeating-linear-gradient(115deg,#ffffff22 0 2px,transparent 2px 40px);animation:slide 5s linear infinite}
+.sh-grid .o2{left:-10%;bottom:-8%;width:80%;aspect-ratio:1;background:radial-gradient(circle,var(--c),transparent 68%);animation:drift 8s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(12%,-10%) scale(1.25)}}
+@keyframes ring{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-50%) scale(4.2);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slide{to{background-position:152px 0}}
+.feed:not(.run) .scene i,.item:not(.active) .scene i,.item.paused .scene i{animation-play-state:paused}
+.thumb .scene i{animation:none!important}
+.thumb .stitle{font-size:13px;top:34%}
+.rail{position:absolute;right:8px;bottom:var(--bo);display:flex;flex-direction:column;align-items:center;gap:15px;width:56px}
+.av-wrap{position:relative;margin-bottom:10px}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;border:2px solid #fff;color:#fff}
+.fplus{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:var(--g);display:grid;place-items:center;font-weight:800;font-size:16px;line-height:1;color:#fff;border:2px solid #0c0a18}
+.rb{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;text-shadow:0 1px 6px #0009;width:56px}
+.rb .ic{width:46px;height:46px;border-radius:50%;background:#00000047;backdrop-filter:blur(10px);display:grid;place-items:center;transition:transform .15s}
+.rb:active .ic{transform:scale(.88)}
+.rb.on .ic svg{fill:var(--c1);stroke:var(--c1)}
+.rb.sv.on .ic svg{fill:var(--c2);stroke:var(--c2)}
+.info{position:absolute;left:14px;right:84px;bottom:var(--bo);display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-shadow:0 1px 8px #000a}
+.uname{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px}
+.ver{width:15px;height:15px;border-radius:50%;background:#4cc9f0;display:inline-grid;place-items:center}
+.cap{font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cap.open{-webkit-line-clamp:unset}
+.tg{color:#ffd9a0;font-weight:600}
+.snd{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.95}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:700;backdrop-filter:blur(12px);text-shadow:none}
+.chip.ai{background:#7b61ffcc}.chip.sp{background:#ffb347;color:#2a1600}.chip.src{background:#0f6e57d9;color:#d8fff3}
+.why{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 10px;border-radius:17px;background:#00000066;backdrop-filter:blur(14px);font-size:13px;font-weight:700;border:1px solid #ffffff2e;text-shadow:none}
+.prog{position:absolute;left:0;right:0;bottom:var(--tab);height:3px;background:#ffffff30}
+.feed.vw .prog{bottom:0}
+.prog i{display:block;height:100%;width:100%;background:var(--g);transform-origin:left;transform:scaleX(0)}
+.pauseic{position:absolute;left:50%;top:44%;width:76px;height:76px;margin:-38px;border-radius:50%;background:#0008;display:none;place-items:center;pointer-events:none}
+.item.paused .pauseic{display:grid}
+.burst{position:absolute;width:90px;height:90px;margin:-45px;pointer-events:none;animation:burst .8s ease-out forwards}
+.burst svg{fill:var(--c1);stroke:var(--c1);filter:drop-shadow(0 4px 16px #ff5d7a99)}
+@keyframes burst{0%{transform:scale(.3) rotate(-12deg);opacity:0}25%{transform:scale(1.2) rotate(8deg);opacity:1}100%{transform:scale(1.6) translateY(-60px);opacity:0}}
+.top{position:absolute;left:0;right:0;top:0;z-index:12;padding:max(env(safe-area-inset-top),12px) 12px 0;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.top>*{pointer-events:auto}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.htabs{display:flex;gap:2px;padding:3px;border-radius:20px;background:#0006;backdrop-filter:blur(18px)}
+.htabs button{padding:6px 11px;border-radius:17px;font-size:13px;font-weight:700;color:#ffffffb8}
+.htabs button.on{background:#fff;color:#111}
+.glass{width:38px;height:38px;border-radius:50%;background:#0006;backdrop-filter:blur(14px);display:grid;place-items:center}
+.modechip{align-self:center;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:#0006;backdrop-filter:blur(14px);font-size:12px;font-weight:600;border:1px solid #35e0b055}
+.modechip b{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:40px;color:var(--mu);background:var(--bg)}
+.empty h3{margin:0;color:#fff;font-size:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:14px;background:var(--g);color:#2a1200;font-weight:800;font-size:16px}
+.btn.s{background:var(--s2);color:#fff}.btn.sm{height:36px;padding:0 14px;font-size:14px;border-radius:12px}.btn.red{background:#ff3b30;color:#fff}.btn.full{width:100%}.btn[disabled]{opacity:.4;pointer-events:none}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:var(--tab);padding:6px 6px env(safe-area-inset-bottom);display:flex;align-items:flex-start;justify-content:space-around;background:#0c0a18d6;backdrop-filter:blur(24px) saturate(1.6);border-top:.5px solid #ffffff22;z-index:30}
+.tabbar button{flex:1;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;color:#ffffff99;position:relative}
+.tabbar button.on{color:#fff}
+.tabbar button.on svg{stroke:url(#gr)}
+.tabbar .mk{flex:0 0 64px}
+.mk span{width:50px;height:34px;border-radius:12px;background:var(--g);display:grid;place-items:center;color:#2a1200;box-shadow:0 4px 18px #ff5d7a66}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--c1);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:max(env(safe-area-inset-top),14px) 16px 8px}
+.hdr .logo{font-size:30px}
+.search{display:flex;align-items:center;gap:8px;margin:4px 16px 10px;height:42px;padding:0 12px;border-radius:14px;background:var(--s1);color:var(--mu)}
+.search input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px;min-width:0}
+.sec{font-size:20px;font-weight:800;margin:14px 16px 8px;letter-spacing:-.01em}
+.hs{display:flex;gap:8px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.pill{flex:none;height:36px;padding:0 14px;border-radius:18px;background:var(--s1);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.pill.on{background:#fff;color:#111}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.thumb{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--s1);display:block;width:100%}
+.thumb video{width:100%;height:100%;object-fit:cover}
+.thumb .meta{position:absolute;left:6px;bottom:5px;font-size:12px;font-weight:700;display:flex;gap:4px;align-items:center;text-shadow:0 1px 4px #000a}
+.thumb .tb{position:absolute;right:5px;top:5px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:8px;background:#7b61ffd9}
+.thumb .tb.sp{background:#ffb347;color:#2a1600}
+.ulist .row{gap:12px}
+.pav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.pav.l{width:88px;height:88px;font-size:32px;border:3px solid #ffffff33}
+.page{position:absolute;inset:0;background:var(--bg);z-index:40;display:flex;flex-direction:column;animation:slidein .28s cubic-bezier(.2,.8,.3,1)}
+.page.vwp{background:#000;animation:none}
+@keyframes slidein{from{transform:translateX(40%);opacity:0}to{transform:none;opacity:1}}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:52px;padding:max(env(safe-area-inset-top),6px) 8px 0;border-bottom:.5px solid #ffffff14}
+.nav h2{margin:0;font-size:17px;font-weight:700;white-space:nowrap}
+.nb{display:inline-flex;align-items:center;color:#8f7cff;font-size:17px;height:44px}
+.nr{display:flex;justify-content:flex-end}
+.body{flex:1;overflow-y:auto;padding-bottom:30px}
+.gh{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--mu);padding:20px 32px 7px}
+.gf{font-size:13px;color:var(--mu);padding:7px 32px 0;line-height:1.35}
+.list{background:var(--s1);border-radius:14px;overflow:hidden;margin:0 16px}
+.row{display:flex;align-items:center;gap:12px;min-height:50px;padding:9px 16px;border-bottom:.5px solid #ffffff14;width:100%;text-align:left}
+.row:last-child{border:0}
+.row .ri{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
+.row .rt{flex:1;min-width:0;display:flex;flex-direction:column}
+.row .rt small{color:var(--mu);font-size:13px}
+.row .rv{color:var(--mu);display:flex;align-items:center;gap:4px}
+.sw{width:51px;height:31px;border-radius:16px;background:#4a4570;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 5px #0005}
+.sw[aria-pressed=true]{background:#2fcf8c}.sw[aria-pressed=true]::after{transform:translateX(20px)}
+.bar{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--g);border-radius:3px}
+.sheetwrap{position:absolute;inset:0;z-index:60;background:#0008;display:flex;align-items:flex-end;animation:fade .2s}
+.sheet{width:100%;max-height:86%;min-height:30%;background:var(--s1);border-radius:22px 22px 0 0;display:flex;flex-direction:column;animation:up .3s cubic-bezier(.2,.9,.3,1);padding-bottom:env(safe-area-inset-bottom)}
+.sheet.tall{height:76%}
+.grab{width:38px;height:5px;border-radius:3px;background:#ffffff40;margin:8px auto 0;flex:none}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 8px;font-weight:800;font-size:17px;flex:none}
+.sbody{flex:1;overflow-y:auto;padding:0 0 14px}
+.sfoot{flex:none;padding:10px 12px;border-top:.5px solid #ffffff1a;display:flex;gap:8px;align-items:center}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(100%)}}
+.field{flex:1;min-width:0;height:44px;border-radius:22px;border:0;outline:0;padding:0 16px;background:var(--s2);color:#fff}
+.in{width:100%;height:46px;border-radius:12px;border:0;outline:0;padding:0 14px;background:var(--s2);color:#fff}
+textarea.in{height:90px;padding:12px 14px;resize:none}
+.cm{display:flex;gap:10px;padding:8px 16px}
+.cm .b{flex:1;min-width:0}.cm small{color:var(--mu);font-size:13px}.cm p{margin:2px 0 4px;word-wrap:break-word}
+.cm .lk{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mu);gap:2px;width:34px}
+.cm .lk.on{color:var(--c1)}.cm .lk.on svg{fill:var(--c1)}
+.shr{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;padding:6px 12px 8px}
+.shr button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;text-align:center;font-weight:600}
+.shr .ic{width:54px;height:54px;border-radius:50%;background:var(--s2);display:grid;place-items:center}
+.why-r{padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.why-r .l{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.alertwrap{position:absolute;inset:0;z-index:70;background:#000a;display:grid;place-items:center;padding:30px;animation:fade .2s}
+.alert{background:var(--s2);border-radius:18px;padding:20px;width:100%;max-width:320px;text-align:center}
+.alert h3{margin:0 0 6px}.alert p{margin:0 0 16px;color:var(--mu);font-size:14px}.alert .ab{display:flex;gap:8px}.alert .ab>*{flex:1}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--tab) + 14px);z-index:80;background:#fffffff2;color:#111;border-radius:14px;padding:11px 14px;font-size:14px;font-weight:600;box-shadow:0 8px 30px #0008;animation:up .3s;line-height:1.3}
+.seg{display:flex;margin:4px 16px 12px;padding:3px;border-radius:12px;background:var(--s1)}
+.seg button{flex:1;height:34px;border-radius:10px;font-weight:700;font-size:14px;text-align:center;color:var(--mu)}
+.seg button.on{background:var(--s3);color:#fff}
+.pt{display:flex;justify-content:center;margin:0 16px 2px;border-bottom:.5px solid #ffffff1c}
+.pt button{flex:1;height:44px;display:grid;place-items:center;color:var(--mu);border-bottom:2px solid transparent}
+.pt button.on{color:#fff;border-color:#fff}
+.stats{display:flex;justify-content:center;gap:28px;margin:12px 0}
+.stats div{text-align:center}.stats b{display:block;font-size:19px}.stats span{font-size:13px;color:var(--mu)}
+.bub{max-width:78%;padding:9px 13px;border-radius:18px;margin:3px 0;font-size:15px;word-wrap:break-word}
+.bub.me{align-self:flex-end;background:var(--v);border-bottom-right-radius:5px}
+.bub.th{align-self:flex-start;background:var(--s2);border-bottom-left-radius:5px}
+.sw-col{display:flex;gap:10px;flex-wrap:wrap}
+.sw-col button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}
+.sw-col button.on{border-color:#fff}
+.splash{position:absolute;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .5s .9s,visibility 0s 1.4s}
+.splash.out{opacity:0;visibility:hidden}
+.splash .logo{font-size:76px;animation:pop .9s cubic-bezier(.2,1.4,.4,1)}
+.splash .logo svg{width:44px;height:44px}
+.splash p{margin:0;color:var(--mu);text-align:center;font-size:14px;position:absolute;bottom:18%;left:0;right:0}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.note{margin:12px 16px 0;padding:11px 14px;border-radius:12px;background:#35e0b01c;border:1px solid #35e0b044;font-size:13px;color:#c9fff0;line-height:1.4}.upload-progress{height:7px;margin:0 16px;border-radius:8px;overflow:hidden;background:#ffffff20}.upload-progress i{display:block;width:0;height:100%;border-radius:8px;background:var(--g);transition:width .15s ease}.upload-progress.indeterminate i{width:38%;animation:uploadmove 1.2s ease-in-out infinite alternate}@keyframes uploadmove{from{transform:translateX(0)}to{transform:translateX(165%)}}
+.unread{width:9px;height:9px;border-radius:50%;background:var(--c1);flex:none}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+/* ---- bannière de profil ---- */
+.pbanner{position:relative;height:132px;background:linear-gradient(120deg,var(--a),var(--b) 62%,var(--c));overflow:hidden}
+.pbanner::before{content:"";position:absolute;width:70%;aspect-ratio:1;right:-14%;top:-70%;border-radius:50%;background:radial-gradient(circle,#ffffff66,transparent 68%)}
+.pbanner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,var(--bg))}
+.pbanner .ed{position:absolute;right:12px;top:12px;z-index:2}
+.sheet .pbanner{border-radius:14px;margin:0 16px 14px;height:96px}.sheet .pbanner::after{display:none}
+.pfhead{display:flex;flex-direction:column;align-items:center;padding:0 16px;text-align:center;margin-top:-46px;position:relative}
+.pfhead .pav.l{border:4px solid var(--bg)}
+/* ---- bandeau défilant d'accueil ---- */
+.ticker{align-self:stretch;display:flex;align-items:center;height:30px;border-radius:15px;background:#0007;backdrop-filter:blur(14px);border:1px solid #ffffff22;font-size:12px;font-weight:600;overflow:hidden}
+.tk-w{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.tk-tr{display:flex;width:max-content;white-space:nowrap;animation:mq 34s linear infinite}
+.tk-tr:active{animation-play-state:paused}
+.tk-g{display:flex;gap:34px;padding-right:34px}
+.tk-g span::before{content:"★";color:var(--c2);margin-right:8px}
+.tk-x{width:30px;height:30px;display:grid;place-items:center;flex:none;color:#ffffffb8}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* ---- installation ---- */
+.instbar{display:flex;align-items:center;gap:10px;margin:2px 16px 8px;padding:10px 10px 10px 12px;border-radius:14px;background:var(--s1);border:1px solid #7b61ff66}
+.instbar .ri{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--g);color:#2a1200}
+.instbar .rt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.instbar small{color:var(--mu);font-size:12px}
+.instbar .ix{width:28px;height:28px;display:grid;place-items:center;color:var(--mu)}
+.steps{margin:0;padding:0 20px 0 38px;display:flex;flex-direction:column;gap:10px}
+.warn{margin:12px 16px 0;padding:11px 14px;border-radius:12px;background:#ffb34720;border:1px solid #ffb34755;color:#ffe3b3;font-size:13px;line-height:1.4}
+/* ---- légal ---- */
+.legal{padding:6px 20px 30px;font-size:15px;line-height:1.5}
+.legal h2{margin:8px 0 2px;font-size:22px}.legal h3{margin:20px 0 6px;font-size:16px}.legal p{margin:0 0 8px;color:#cfcbe6}.legal .upd{color:var(--mu);font-size:13px}
+/* ---- présentation (onboarding) ---- */
+.onb{position:absolute;inset:0;z-index:85;display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),14px) 22px max(env(safe-area-inset-bottom),20px);background:radial-gradient(circle at 20% 5%,#3a2275 0,transparent 55%),radial-gradient(circle at 90% 95%,#6a2447 0,transparent 50%),var(--bg);animation:fade .3s}
+.onb-top{height:40px;display:flex;justify-content:flex-end;align-items:center}.onb-top button{padding:8px 4px;color:var(--mu);font-weight:700}
+.onb-c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;overflow-y:auto}
+.onb-ic{width:96px;height:96px;border-radius:30px;background:var(--g);display:grid;place-items:center;color:#2a1200;box-shadow:0 12px 40px #ff5d7a55}
+.onb h2{margin:8px 0 0;font-size:28px;letter-spacing:-.02em;text-wrap:balance}.onb p{margin:0;color:#d4d0ea;font-size:16px;line-height:1.45;max-width:320px}
+.onb .ck{display:flex;gap:10px;align-items:flex-start;text-align:left;margin-top:8px;max-width:330px;font-size:14px;color:#e6e3f5;line-height:1.4}
+.onb .ck input{width:22px;height:22px;flex:none;margin:0;accent-color:#ff5d7a}
+.onb .ck button,.onb .obl button{color:#ffb347;text-decoration:underline;font-weight:700}
+.onb-b{display:flex;flex-direction:column;gap:18px;align-items:center}
+.dots{display:flex;gap:7px}.dots i{width:7px;height:7px;border-radius:4px;background:#ffffff33;transition:all .25s}.dots i.on{width:22px;background:#fff}
+.toast{z-index:120}
+.av,.pav{overflow:hidden}.av img,.pav img{width:100%;height:100%;object-fit:cover;display:block}
+.pbanner video,.pbanner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sheet .pbanner .ed{display:none}
+.emptyd{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:60px 30px;color:var(--mu)}.emptyd h3{margin:0;color:#fff;font-size:20px}.emptyd p{margin:0 0 6px}
+.bnbtns{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 12px}
+@media(prefers-reduced-motion:reduce){.tk-tr{animation:none!important}.tk-g.dup{display:none}}
+
+/* FAME 1.1 — interface adaptative mobile, tablette et ordinateur */
+.thumb-wrap{position:relative;min-width:0}.thumb-delete{position:absolute;right:8px;top:8px;z-index:5;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#a51f36e8;color:#fff;box-shadow:0 4px 14px #0008;cursor:pointer;backdrop-filter:blur(12px)}
+button:disabled{opacity:.55!important;cursor:wait!important;filter:saturate(.6)}
+@media(min-width:700px){
+ body{align-items:stretch;justify-content:center;background:#05040c}
+ #app{width:min(100vw,1440px);height:100dvh;max-width:1440px;border-radius:0;box-shadow:0 0 0 1px #ffffff12;}
+ .feed{scrollbar-width:thin}
+ .item{width:min(100%,560px);margin-inline:auto;border-inline:1px solid #ffffff12}
+ .ts>.scroll{width:min(100%,1040px);margin-inline:auto}
+ .hdr{width:min(100%,1040px);margin-inline:auto}
+ .page>.body{width:100%;max-width:1040px;margin-inline:auto}
+ .page>.nav{width:100%;max-width:1040px;margin-inline:auto}
+ .tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(100%,760px);border-inline:1px solid #ffffff12;border-radius:18px 18px 0 0}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .thumb{border-radius:12px}
+ .pfhead{padding-inline:24px}
+ .instbar{max-width:1000px;margin:12px auto}
+}
+@media(min-width:1100px){
+ .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .tabbar{bottom:12px;border:1px solid #ffffff22;border-radius:22px;height:72px;padding:6px 14px;background:#11101de8}
+ .ts{padding-bottom:94px}
+}
+@media(max-width:380px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hdr{padding-inline:12px}.tabbar button{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.thumb-delete{backdrop-filter:none}}
+
+</style>
+</head>
+<body>
+<noscript><p style="color:#fff;padding:24px;font-family:sans-serif">Fame ★ a besoin de JavaScript pour fonctionner.</p></noscript>
+<div id="app"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d7a"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs></svg>
+<script>
+(()=>{
+'use strict';
+/* ---------- utilitaires ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=36e5;
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' M':n>=1e4?(n/1e3).toFixed(0)+' k':n>=1e3?(n/1e3).toFixed(1).replace('.',',')+' k':String(n);
+const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);if(m<1)return`à l’instant`;if(m<60)return`il y a ${m} min`;const h=Math.round(m/60);if(h<24)return`il y a ${h} h`;return`il y a ${Math.round(h/24)} j`};
+const ini=n=>String(n).trim().charAt(0).toUpperCase();
+const tagsOf=t=>[...new Set((String(t).match(/#[\p{L}\p{N}_]+/gu)||[]).map(x=>x.slice(1).toLowerCase()))];
+const P={home:'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',inbox:'<path d="M4 5h16v11H9l-5 4z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',heart:'<path d="M12 20.5s-8-4.8-8-10.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.7c0 6-8 10.8-8 10.8z"/>',comment:'<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.5-4.3A8.5 8.5 0 1 1 20.5 12z"/>',bookmark:'<path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/>',share:'<path d="M12 3.5v12"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5 12.5V20h14v-7.5"/>',music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.1"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="m15 4-8 8 8 8"/>',chev:'<path d="m9 5 7 7-7 7"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',star:'<path d="M12 2.5l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 17.5 5.8 21.2l1.6-6.9L2.1 9.6l7-.7z"/>',check:'<path d="m5 12.5 4.5 4.5L19 7"/>',send:'<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>',vol:'<path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',mute:'<path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="m17 9.5 5 5M22 9.5l-5 5"/>',play:'<path d="M7 4.5v15l13-7.5z"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',eye:'<path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',shield:'<path d="M12 3 4.5 6v6c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',download:'<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/>',camera:'<path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13.5" r="3.5"/>',upload:'<path d="M12 16V5M7.5 9 12 4.5 16.5 9M5 20h14"/>',type:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',plus:'<path d="M12 5v14M5 12h14"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.1M3.5 12h.1M3.5 18h.1"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',pause:'<path d="M8 5v14M16 5v14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',not:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'};
+const I=(n,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
+const STAR=s=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${P.star}</svg>`;
+const LOGO=(sz,st)=>`<span class="logo" style="font-size:${sz}px">Fame${STAR(st||sz*.5)}</span>`;
+
+/* ---------- données de démonstration ---------- */
+const U={
+ fame:{n:'Équipe Fame',h:'fame',c:'#7b61ff',bio:'Le compte officiel de l’appli.',f:0,v:1}
+};
+const PAL={chaud:['#ff5d7a','#ffb347','#7b61ff'],mer:['#0fb5ae','#4b6fff','#14123a'],nuit:['#7b61ff','#ff5d7a','#14123a'],foret:['#2fbf71','#0b6e5b','#ffe066'],feu:['#ff7a45','#e8344e','#3a0f2e'],ciel:['#4cc9f0','#7b61ff','#f72585'],or:['#ffb347','#ff5d7a','#5a1f6e'],menthe:['#35e0b0','#2b6cff','#0f1a3d']};
+const mk=(id,u,title,cap,pal,shape,h,likes,trend,ex)=>({id,u,title,cap,tags:tagsOf(cap),sc:PAL[pal],shape,ts:Date.now()-h*H,likes,trend,dur:8+hash(id)%9,...ex});
+const V0=[];
+const UIDS=Object.keys(U).filter(k=>k!=='fame');
+const PALN=Object.keys(PAL),SHAPES=['orbs','rings','rays','grid'];
+const REASONS=[`Spam ou arnaque`,`Haine ou harcèlement`,`Violence ou danger`,`Désinformation`,`Contenu IA non signalé`,`Publicité non signalée`,`Autre motif`];
+
+/* ---------- état ---------- */
+const LS='fame.v1';
+const def=()=>({me:{n:'Moi',h:'moi',bio:'Nouveau sur Fame ★',c:'#7b61ff',bn:'nuit'},liked:{},saved:{},fol:{},cmts:{},cl:{},int:{},hid:{},seen:{},rep:[],mine:[],dm:{},nf:[{id:'n1',t:'sys',txt:'Bienvenue sur Fame ★. Sur chaque vidéo, « Pourquoi cette vidéo ? » t’explique ce qui la rend visible pour toi.',ts:Date.now(),r:0},{id:'n2',t:'sys',txt:'Astuce : tu peux désactiver l’algorithme à tout moment dans Transparence.',ts:Date.now()-1,r:0}],wd:{d:'',s:0},set:{algo:1,ai:1,spons:1,well:1,lim:30,snd:0,tick:1,notif:0},fc:0,first:1,ob:1,acc:null,instOff:0});
+let S;
+try{S=Object.assign(def(),JSON.parse(localStorage.getItem(LS)||'{}'));S.set=Object.assign(def().set,S.set)}catch(e){S=def()}
+let st=0;const save=()=>{clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}},200)};
+const day=()=>new Date().toISOString().slice(0,10);
+if(S.wd.d!==day())S.wd={d:day(),s:0};
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('fame',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbPut=async(k,b)=>{try{(await idb()).transaction('b','readwrite').objectStore('b').put(b,k)}catch(e){}};
+const idbDel=async k=>{try{(await idb()).transaction('b','readwrite').objectStore('b').delete(k)}catch(e){}};
+const idbGet=k=>idb().then(d=>new Promise(res=>{const q=d.transaction('b').objectStore('b').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res()})).catch(()=>undefined);
+const urls={};
+const mine=()=>S.mine.map(m=>({...m,u:'me',src:urls[m.id],tags:tagsOf(m.cap),trend:0,likes:0,cm:[]}));
+const all=()=>V0.concat(mine().filter(v=>v.vis==='all'));
+const byId=id=>V0.find(v=>v.id===id)||mine().find(v=>v.id===id);
+const user=id=>(id==='me'||(FAME_UID&&id===FAME_UID))?S.me:(U[id]||{n:'Membre FAME',h:'membre',c:'#7b61ff',bio:''});
+const likes=v=>(v.u==='me'?(v.l||0):v.likes)+(S.liked[v.id]?1:0);
+const cmts=v=>(S.cmts[v.id]||[]).slice().reverse().concat(v.cm||[]);
+const bump=(tags,d)=>tags.forEach(t=>{const n=Math.round(((S.int[t]||0)+d)*10)/10;if(n===0)delete S.int[t];else S.int[t]=n});
+
+/* ---------- algorithme (visible et explicable) ---------- */
+const SEED=Math.floor(Math.random()*1e6);
+function parts(v){
+ const w=v.tags.reduce((a,t)=>a+(S.int[t]||0),0);
+ const pos=Math.max(0,w);
+ const p={interest:Math.min(10,pos*1.2),follow:S.fol[v.u]?4:0,trend:(v.trend||0)*.9,fresh:3*Math.exp(-((Date.now()-v.ts)/H)/48),explore:(hash(v.id+SEED)%100)/100*1.2+(pos===0?.8:0)};
+ let t=p.interest+p.follow+p.trend+p.fresh+p.explore;
+ if(w<0)t+=w*1.5;
+ if(S.seen[v.id])t*=.35;
+ p.total=Math.max(.05,t);return p}
+function reasons(v){
+ const p=parts(v),pos=v.tags.filter(t=>(S.int[t]||0)>0);
+ const L=[];
+ if(p.interest>.05)L.push(['interest',p.interest,`Tu apprécies ${pos.map(t=>'#'+t).join(', ')} (d’après tes likes, enregistrements et commentaires)`]);
+ if(p.follow>0)L.push(['follow',p.follow,`Tu suis @${user(v.u).h}`]);
+ if(p.trend>.05)L.push(['trend',p.trend,`Elle est populaire en ce moment`]);
+ L.push(['fresh',p.fresh,`Publiée ${ago(v.ts)}`]);
+ L.push(['explore',p.explore,`Découverte pour varier ton fil et éviter la bulle`]);
+ const sum=L.reduce((a,x)=>a+x[1],0)||1;
+ const out=L.map(x=>({k:x[0],pct:Math.round(x[1]/sum*100),txt:x[2]})).sort((a,b)=>b.pct-a.pct);
+ const diff=100-out.reduce((a,x)=>a+x.pct,0);out[0].pct+=diff;return out.filter(x=>x.pct>0)}
+function feedList(k){
+ let l=all().filter(v=>!S.hid[v.id]);
+ if(!S.set.spons)l=l.filter(v=>!v.sp);
+ if(!S.set.ai)l=l.filter(v=>!v.ai);
+ if(k==='fol')return l.filter(v=>S.fol[v.u]||v.u==='me').sort((a,b)=>b.ts-a.ts);
+ if(k==='new'||!S.set.algo)return l.sort((a,b)=>b.ts-a.ts);
+ return l.map(v=>[v,parts(v).total]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+
+/* ---------- lecture des vidéos ---------- */
+let top=null,pages=[],sheets=[],tab='home',htab='for',last=performance.now(),wacc=0,snooze=0;
+const app=$('#app');
+function setActive(root,el){
+ const prev=root.__cur;if(prev){if(prev.el===el)return;deactivate(prev)}
+ const v=byId(el.dataset.vid);if(!v)return;
+ const c={el,v,t:0,p:0,dur:v.dur||10,paused:false,vid:$('video',el),bar:$('.prog i',el),start:performance.now(),done:false};
+ root.__cur=c;el.classList.add('active');
+ if(c.vid){c.vid.muted=!S.set.snd;c.vid.currentTime=0;if(root===top)c.vid.play().catch(()=>{})}
+ S.seen[v.id]=1}
+function deactivate(c){c.el.classList.remove('active','paused');if(c.vid)c.vid.pause();if(!c.done&&performance.now()-c.start<1500&&c.v.u!=='me')bump(c.v.tags,-.3)}
+function setTop(root){
+ if(top&&top.__cur&&top.__cur.vid)top.__cur.vid.pause();
+ top=root;$$('.feed').forEach(f=>f.classList.toggle('run',f===top));
+ const c=top&&top.__cur;if(c&&c.vid&&!c.paused){c.vid.muted=!S.set.snd;c.vid.play().catch(()=>{})}}
+function mountFeed(root,list,start){
+ if(root.__io)root.__io.disconnect();root.__cur=null;
+ root.innerHTML=list.length?list.map(itemHTML).join(''):`<div class="empty"><h3>${root.id==='home'&&htab==='fol'?'Rien ici pour l’instant':'C’est calme ici'}</h3><p>${root.id==='home'&&htab==='fol'?'Suis des créateurs pour voir leurs vidéos ici, dans l’ordre.':'Aucune vidéo pour l’instant. Sois le premier à publier, ou change tes réglages.'}</p>${root.id==='home'&&htab!=='fol'?'<button class="btn sm" data-act="create">Publier une vidéo</button>':'<button class="btn sm" data-act="htab" data-k="for">Voir Pour toi</button>'}</div>`;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6)setActive(root,e.target)}),{root,threshold:[.6]});
+ root.__io=io;$$('.item',root).forEach(i=>io.observe(i));
+ $$('.media video',root).forEach(v=>{
+  const box=v.parentElement;
+  v.addEventListener('loadeddata',()=>box&&box.classList.remove('failed'),{once:true});
+  v.addEventListener('error',()=>box&&box.classList.add('failed'));
+ });
+ root.scrollTop=0;if(start)requestAnimationFrame(()=>{root.scrollTop=start*root.clientHeight});
+ root.classList.toggle('run',root===top)}
+function tick(t){
+ const dt=Math.min(100,t-last);last=t;
+ const c=top&&top.__cur;
+ if(c&&!c.paused&&!document.hidden){
+  if(c.vid){if(c.vid.duration)c.p=c.vid.currentTime/c.vid.duration}
+  else{c.t+=dt/1000;c.p=Math.min(1,c.t/c.dur);if(c.t>=c.dur){c.t=0;c.p=0}}
+  if(c.p>.9&&!c.done){c.done=true;bump(c.v.tags,.5)}
+  if(c.bar)c.bar.style.transform=`scaleX(${c.p})`;
+  wacc+=dt/1000;
+  if(wacc>=1){S.wd.s+=wacc;wacc=0;save();wellCheck()}}
+ requestAnimationFrame(tick)}
+function wellCheck(){
+ if(!S.set.well||!S.set.lim||sheets.length)return;
+ if(S.wd.s>=S.set.lim*60&&S.wd.s>=snooze){snooze=S.wd.s+600;wellSheet()}}
+function wellSheet(){
+ openSheet('Pause bien-être',()=>`<div class="why-r"><p style="margin:0;color:var(--mu)">Tu regardes Fame depuis <b style="color:#fff">${Math.round(S.wd.s/60)} min</b> aujourd’hui. C’est le rappel que tu as demandé (${S.set.lim} min).</p></div><div style="padding:6px 16px;display:flex;gap:8px"><button class="btn s full" data-act="closeSheet">Continuer 10 min</button><button class="btn full" data-act="tab" data-t="discover" data-close="1">Faire une pause</button></div>`)}
+
+/* ---------- rendu des vidéos ---------- */
+function sceneHTML(v){const[a,b,c]=v.sc||PAL.nuit;return`<div class="scene sh-${v.shape||'orbs'}" style="--a:${a};--b:${b};--c:${c}"><i class="o1"></i><i class="o2"></i><i class="o3"></i><div class="stitle">${esc(v.title||'')}</div></div>`}
+const capHTML=s=>esc(s).replace(/#([\p{L}\p{N}_]+)/gu,'<button class="tg" data-act="tag" data-t="$1">#$1</button>');
+function railHTML(v){
+ const u=user(v.u),on=S.liked[v.id],sv=S.saved[v.id];
+ return`<div class="av-wrap"><button class="av" style="background:${u.c}" data-act="user" data-u="${v.u}" aria-label="Profil de ${esc(u.n)}">${AVI(u)}</button>${v.u!=='me'&&!S.fol[v.u]?`<button class="fplus" data-act="follow" data-u="${v.u}" aria-label="Suivre ${esc(u.n)}">+</button>`:''}</div>
+ <button class="rb ${on?'on':''}" data-act="like" aria-label="J’aime" aria-pressed="${!!on}"><span class="ic">${I('heart',26)}</span><b>${fmt(likes(v))}</b></button>
+ <button class="rb" data-act="cmt" aria-label="Commentaires"><span class="ic">${I('comment',25)}</span><b>${fmt(cmts(v).length)}</b></button>
+ <button class="rb sv ${sv?'on':''}" data-act="save" aria-label="Enregistrer" aria-pressed="${!!sv}"><span class="ic">${I('bookmark',25)}</span><b>${sv?'Enregistré':'Enregistrer'}</b></button>
+ <button class="rb" data-act="share" aria-label="Partager"><span class="ic">${I('share',25)}</span><b>Partager</b></button>`}
+function itemHTML(v){
+ const u=user(v.u);
+ const chips=[v.ai?`<span class="chip ai">${I('spark',14)}Généré ou retouché par IA</span>`:'',v.sp?`<span class="chip sp">Sponsorisé · ${esc(v.sp)}</span>`:'',v.source?`<span class="chip src">${I('shield',14)}${esc(v.source)}</span>`:''].join('');
+ return`<section class="item" data-vid="${v.id}"><div class="media">${v.src?`<video src="${v.src}" loop playsinline preload="auto"></video>`:sceneHTML(v)}</div><div class="shade"></div><div class="tap" data-act="tap"></div><div class="pauseic">${I('play',34)}</div>
+ <div class="info"><div class="chips">${chips}</div><div class="uname"><button data-act="user" data-u="${v.u}">@${esc(u.h)}</button>${u.v?`<span class="ver">${I('check',11)}</span>`:''}</div>
+ <div class="cap" data-act="capx">${capHTML(v.cap||'')}</div><div class="snd">${I('music',15)}<span>Son original · @${esc(u.h)}</span></div>
+ <button class="why" data-act="why">${I('info',17)}Pourquoi cette vidéo ?</button></div>
+ <div class="rail">${railHTML(v)}</div><div class="prog"><i></i></div></section>`}
+const sync=id=>{const v=byId(id);if(!v)return;$$(`.item[data-vid="${id}"] .rail`).forEach(r=>r.innerHTML=railHTML(v))};
+const vidOf=el=>byId(el.closest('[data-vid]').dataset.vid);
+function thumbHTML(v,i,g){
+ return`<button class="thumb" data-act="open" data-g="${g}" data-i="${i}" aria-label="${esc(v.title||v.cap)}">${v.src?`<video src="${v.src}#t=0.2" muted preload="metadata" playsinline></video>`:sceneHTML(v)}${v.ai?`<span class="tb">IA</span>`:v.sp?`<span class="tb sp">PUB</span>`:''}<span class="meta">${I('heart',13)}${fmt(likes(v))}</span></button>`}
+const grids={};
+const gridHTML=(g,l)=>{grids[g]=l;return l.length?`<div class="grid">${l.map((v,i)=>{const own=g==='pfmev'&&/^[0-9a-f-]{36}$/i.test(v.id);return `<div class="thumb-wrap">${thumbHTML(v,i,g)}${own?`<span class="thumb-delete" role="button" tabindex="0" aria-label="Supprimer cette vidéo" data-act="deletePost" data-id="${v.id}">${I('trash',16)}</span>`:''}</div>`}).join('')}</div>`:`<p style="text-align:center;color:var(--mu);padding:30px 20px">Rien à afficher ici pour l’instant.</p>`};
+
+/* ---------- pages, feuilles, toasts ---------- */
+const navHTML=(t,r)=>`<div class="nav"><button class="nb" data-act="back" aria-label="Retour">${I('back',22)}<span>Retour</span></button><h2>${t}</h2><div class="nr">${r||''}</div></div>`;
+function paint(el){if(el.__static)return;const k=$('.body',el)?.scrollTop||0;el.innerHTML=navHTML(el.__title,el.__right?el.__right():'')+`<div class="body">${el.__render()}</div>`;$('.body',el).scrollTop=k}
+function openPage(render,title,o={}){const el=document.createElement('div');el.className='page';el.__render=render;el.__title=title;el.__right=o.right;el.__static=o.static;el.__prev=top;setTop(null);pages.push(el);app.append(el);if(o.static){el.innerHTML=navHTML(title,o.right?o.right():'')+`<div class="body">${render()}</div>`}else paint(el);return el}
+function back(){const p=pages.pop();if(!p)return;if(p.__onclose)p.__onclose();p.remove();setTop(p.__prev);if(tab!=='home'&&!pages.length)setTop(null)}
+const repaint=()=>{pages.forEach(paint);if(tab!=='home')renderTab(tab)};
+function openSheet(title,render,o={}){const w=document.createElement('div');w.className='sheetwrap';w.innerHTML=`<div class="sheet ${o.tall?'tall':''}" role="dialog" aria-label="${esc(title)}"><div class="grab"></div><div class="sh"><span>${title}</span><button data-act="closeSheet" aria-label="Fermer">${I('close',22)}</button></div><div class="sbody"></div>${o.foot?`<div class="sfoot">${o.foot}</div>`:''}</div>`;w.__render=render;w.__ctx=o.ctx;sheets.push(w);app.append(w);$('.sbody',w).innerHTML=render();w.addEventListener('click',e=>{if(e.target===w)closeSheet()});return w}
+const closeSheet=()=>{const w=sheets.pop();if(w)w.remove()};
+const refreshSheet=()=>sheets.forEach(w=>{$('.sbody',w).innerHTML=w.__render()});
+function toast(m){$$('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;app.append(t);setTimeout(()=>t.remove(),3800)}
+function confirmBox(title,msg,ok,fn,red){const w=document.createElement('div');w.className='alertwrap';w.innerHTML=`<div class="alert" role="alertdialog"><h3>${title}</h3><p>${msg}</p><div class="ab"><button class="btn s sm" data-x="0">Annuler</button><button class="btn sm ${red?'red':''}" data-x="1">${ok}</button></div></div>`;w.onclick=e=>{const b=e.target.closest('[data-x]');if(e.target===w||b){w.remove();if(b&&b.dataset.x==='1')fn()}};app.append(w)}
+
+
+/* ---------- synchronisation sociale F&T DATABASE ---------- */
+let FAME_UID=null;
+async function fameSocial(action,data={}){
+ const r=await fetch('/api/social',{method:action?'POST':'GET',credentials:'same-origin',
+  headers:action?{'Content-Type':'application/json'}:{},
+  body:action?JSON.stringify({action,...data}):undefined});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok) throw new Error(j.error||'Synchronisation F&T DATABASE impossible.');
+ return j;
+}
+async function fameLoadFeed(){
+ try{
+  const me=await fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null);
+  FAME_UID=me?.user?.id||null;
+  const j=await fameSocial();
+  for(const p of (j.posts||[])){
+   const uid=p.author_id;
+   if(!U[uid]) U[uid]={n:p.display_name||p.handle,h:p.handle,c:p.profile_color||'#7b61ff',bio:'',f:0};
+   const v={id:p.id,u:uid,title:p.title||p.caption.slice(0,30),cap:p.caption,
+    tags:tagsOf(p.caption),sc:PAL.nuit,shape:'orbs',ts:new Date(p.created_at).getTime(),
+    likes:Math.max(0,(Number(p.likes)||0)-(p.liked?1:0)),l:Number(p.likes)||0,trend:0,dur:10,vis:p.visibility,
+    cmOk:p.comments_on?1:0,src:p.media_data||undefined,mediaType:p.media_type||'',liked:p.liked};
+   if(p.liked) S.liked[v.id]=1;
+   if(p.following) S.fol[uid]=1;
+   if(uid===FAME_UID){
+    if(!S.mine.some(x=>x.id===v.id))S.mine.push({...v,u:'me',blob:false});
+   }else if(!V0.some(x=>x.id===v.id))V0.unshift(v);
+  }
+  save();
+ }catch(e){console.warn('FAME social feed:',e.message)}
+}
+/* ---------- actions sur les vidéos ---------- */
+async function toggleLike(v){
+ const on=!S.liked[v.id];if(on)S.liked[v.id]=1;else delete S.liked[v.id];
+ bump(v.tags,on?3:-3);save();sync(v.id);
+ if(/^[0-9a-f-]{36}$/i.test(v.id)){try{const r=await fameSocial('like',{postId:v.id});if(!!r.liked!==on)throw new Error('État du like modifié ailleurs.');}catch(e){if(on)delete S.liked[v.id];else S.liked[v.id]=1;save();sync(v.id);toast(e.message)}}
+ if(on&&S.first&&v.tags.length){S.first=0;toast(`Ton fil s’adapte : tu verras plus de #${v.tags[0]}. Tu peux le modifier dans Transparence.`)}}
+async function toggleFollow(u){const on=!S.fol[u];if(on)S.fol[u]=1;else delete S.fol[u];save();all().filter(v=>v.u===u).forEach(v=>sync(v.id));repaint();if(/^[0-9a-f-]{36}$/i.test(u)){try{await fameSocial('follow',{userId:u})}catch(e){if(on)delete S.fol[u];else S.fol[u]=1;save();repaint();toast(e.message)}}}
+function toggleSave(v){const on=!S.saved[v.id];if(on)S.saved[v.id]=1;else delete S.saved[v.id];bump(v.tags,on?2:-2);save();sync(v.id);toast(on?'Ajoutée à tes enregistrements':'Retirée de tes enregistrements')}
+function burst(item,x,y){const b=document.createElement('div');b.className='burst';b.style.left=x+'px';b.style.top=y+'px';b.innerHTML=I('heart',90);item.append(b);setTimeout(()=>b.remove(),800)}
+function togglePause(item){const root=item.parentElement,c=root.__cur;if(!c||c.el!==item)return;c.paused=!c.paused;item.classList.toggle('paused',c.paused);if(c.vid)c.paused?c.vid.pause():c.vid.play().catch(()=>{})}
+let tapT=0,tapAt=0;
+function onTap(el,e){
+ const item=el.closest('.item'),v=byId(item.dataset.vid),r=item.getBoundingClientRect();
+ if(Date.now()-tapAt<300){clearTimeout(tapT);tapAt=0;burst(item,e.clientX-r.left,e.clientY-r.top);if(!S.liked[v.id])toggleLike(v);return}
+ tapAt=Date.now();tapT=setTimeout(()=>{tapAt=0;togglePause(item)},260)}
+function openComments(v){
+ if(/^[0-9a-f-]{36}$/i.test(v.id)) fetch('/api/social?type=comments&post='+encodeURIComponent(v.id),{credentials:'same-origin'}).then(r=>r.json()).then(j=>{if(j.comments){S.cmts[v.id]=j.comments.map(c=>({id:c.id,u:c.author_id,t:c.body,l:0,ts:new Date(c.created_at).getTime()}));refreshSheet()}}).catch(()=>{});
+ const w=openSheet(`<span id="cn">${fmt(cmts(v).length)} commentaires</span>`,()=>cmtList(v),{tall:1,ctx:v,foot:`<input class="field" id="cin" maxlength="300" placeholder="Ajouter un commentaire…" aria-label="Ton commentaire" autocomplete="off"><button class="btn sm" data-act="sendCmt" aria-label="Publier">${I('send',18)}</button>`});
+ w.__render=()=>{$('.sh span',w).innerHTML=`${fmt(cmts(v).length)} commentaires`;return cmtList(v)}}
+const cmtList=v=>{const l=cmts(v);return l.length?l.map(c=>{const u=user(c.u),k=v.id+c.id,on=S.cl[k];return`<div class="cm" data-c="${c.id}"><button class="pav" style="width:38px;height:38px;background:${u.c};font-size:14px" data-act="user" data-u="${c.u}" aria-label="Profil">${AVI(u)}</button><div class="b"><small>@${esc(u.h)} · ${ago(c.ts)}</small><p>${esc(c.t)}</p>${c.u==='me'?`<button data-act="delcm" style="font-size:12px;color:var(--mu)">Supprimer</button>`:''}</div><button class="lk ${on?'on':''}" data-act="likecm" aria-label="J’aime ce commentaire">${I('heart',18)}<span>${(c.l||0)+(on?1:0)}</span></button></div>`}).join(''):`<p style="text-align:center;color:var(--mu);padding:30px">Sois le premier à commenter.</p>`};
+function openShare(v){
+ const link=`${location.href.split('#')[0]}#v=${v.id}`;
+ openSheet('Partager',()=>`<div class="hs" style="padding:4px 16px 12px">${UIDS.slice(0,8).map(id=>`<button class="shr" style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;width:64px;padding:0" data-act="sendto" data-u="${id}"><span class="pav" style="background:${U[id].c}">${esc(ini(U[id].n))}</span><span>${esc(U[id].n.split(' ')[0])}</span></button>`).join('')}</div>
+ <div class="shr"><button data-act="copy" data-l="${esc(link)}"><span class="ic">${I('link',24)}</span>Copier le lien</button><button data-act="nativeShare" data-l="${esc(link)}"><span class="ic">${I('share',24)}</span>Plus…</button><button data-act="save2"><span class="ic">${I('bookmark',24)}</span>${S.saved[v.id]?'Retirer':'Enregistrer'}</button><button data-act="why2"><span class="ic">${I('info',24)}</span>Pourquoi</button><button data-act="notint"><span class="ic">${I('not',24)}</span>Pas intéressé</button><button data-act="report"><span class="ic">${I('flag',24)}</span>Signaler</button></div>`,{ctx:v})}
+function openWhy(v){
+ const r=reasons(v),u=user(v.u);
+ openSheet('Pourquoi cette vidéo ?',()=>`<div class="why-r"><p style="margin:0;color:var(--mu);font-size:14px">Voici ce qui la place dans ton fil, en pourcentage de son score. Rien n’est caché.</p>
+ ${r.map(x=>`<div><div class="l"><span style="font-weight:600">${esc(x.txt)}</span><span>${x.pct} %</span></div><div class="bar" style="margin-top:6px"><i style="width:${x.pct}%"></i></div></div>`).join('')}
+ ${v.sp?`<div class="note" style="margin:6px 0 0;background:#ffb34720;border-color:#ffb34755;color:#ffe3b3">Contenu sponsorisé par ${esc(v.sp)}. Le créateur a déclaré une collaboration rémunérée.</div>`:`<div class="note" style="margin:6px 0 0">Aucune rémunération déclarée pour cette vidéo.</div>`}
+ ${v.ai?`<div class="note" style="margin:6px 0 0;background:#7b61ff22;border-color:#7b61ff66;color:#ddd6ff">Le créateur indique que cette vidéo est générée ou retouchée par IA.</div>`:''}
+ ${S.set.algo?'':`<div class="note" style="margin:6px 0 0">Ton fil chronologique est actif : l’algorithme ne trie pas ton fil.</div>`}</div>
+ <div style="padding:6px 16px 0;display:flex;flex-direction:column;gap:8px"><button class="btn s full" data-act="lessLike">${I('not',18)} Moins de vidéos comme celle-ci</button><button class="btn s full" data-act="openint">${I('list',18)} Gérer mes centres d’intérêt</button><button class="btn s full" data-act="openset">${I('shield',18)} Réglages de transparence</button></div>`,{ctx:v})}
+function openReport(v){openSheet('Signaler cette vidéo',()=>`<div class="list" style="margin-top:4px">${REASONS.map((r,i)=>`<button class="row" data-act="dorep" data-r="${i}"><span class="rt">${r}</span>${I('chev',16)}</button>`).join('')}</div><p class="gf">Ton signalement sera listé dans Transparence › Modération.</p>`,{ctx:v})}
+const ctxV=()=>sheets.length?sheets[sheets.length-1].__ctx:null;
+
+/* ---------- onglets ---------- */
+function renderTab(t){if(t==='discover')renderDiscover();else if(t==='inbox')renderInbox();else if(t==='profile')renderProfile()}
+function setTab(t){
+ tab=t;$$('.ts').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+ $$('.tabbar button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ if(t==='home')setTop($('#home'));else{setTop(null);renderTab(t)}}
+const unread=()=>S.nf.filter(n=>!n.r).length;
+function tabbar(){
+ $('.tabbar').innerHTML=`<button data-act="tab" data-t="home" class="${tab==='home'?'on':''}">${I('home',26)}Accueil</button><button data-act="tab" data-t="discover" class="${tab==='discover'?'on':''}">${I('search',26)}Découvrir</button><button class="mk" data-act="create" aria-label="Créer une vidéo"><span>${I('plus',24)}</span></button><button data-act="tab" data-t="inbox" data-t2="1" class="${tab==='inbox'?'on':''}">${I('inbox',26)}Messages${unread()?`<span class="badge">${unread()}</span>`:''}</button><button data-act="tab" data-t="profile" class="${tab==='profile'?'on':''}">${I('user',26)}Profil</button>`}
+function topbar(){
+ $('.top').innerHTML=`<div class="toprow">${LOGO(25,13)}<div class="htabs" role="tablist">${[['fol','Abonnements'],['for','Pour toi'],['new','Récents']].map(([k,l])=>`<button role="tab" aria-selected="${htab===k}" class="${htab===k?'on':''}" data-act="htab" data-k="${k}">${l}</button>`).join('')}</div><button class="glass" data-act="mute" aria-label="${S.set.snd?'Couper le son':'Activer le son'}">${I(S.set.snd?'vol':'mute',20)}</button></div>
+ <button class="modechip" data-act="openset"><b></b>${htab==='for'&&S.set.algo?'Trié par l’algorithme · voir comment':htab==='fol'?'Tes abonnements, dans l’ordre':'Fil chronologique, sans algorithme'}</button>${tickerHTML()}`}
+function setHtab(k){htab=k;topbar();mountFeed($('#home'),feedList(k))}
+
+function renderDiscover(){
+ const el=$('#t-discover');
+ if(!el.__built){el.__built=1;el.innerHTML=`<div class="hdr">${LOGO(32,16)}</div><label class="search">${I('search',20)}<input id="q" type="search" placeholder="Rechercher des vidéos, des comptes, #tags" aria-label="Recherche" autocomplete="off"></label><div class="scroll" id="dres"></div>`;$('#q',el).addEventListener('input',renderResults)}
+ renderResults()}
+function renderResults(){
+ const q=($('#q').value||'').trim().toLowerCase().replace(/^#/,''),box=$('#dres');
+ const vids=all().filter(v=>!S.hid[v.id]);
+ if(!q&&!vids.length){box.innerHTML=`<div class="emptyd"><h3>Rien à découvrir pour l’instant</h3><p>Les vidéos publiées par la communauté apparaîtront ici.</p><button class="btn" data-act="create">Publier une vidéo</button></div>`;return}
+ if(!q){
+  const cnt={};vids.forEach(v=>v.tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));
+  const tr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  box.innerHTML=`<div class="sec">Tendances</div><div class="hs">${tr.map(([t,n])=>`<button class="pill" data-act="tag" data-t="${esc(t)}">#${esc(t)} <small style="color:var(--mu)">${n}</small></button>`).join('')}</div>${UIDS.length?`<div class="sec">Comptes à découvrir</div><div class="hs">${UIDS.slice(0,8).map(id=>`<button class="pill" data-act="user" data-u="${id}"><span class="pav" style="width:26px;height:26px;font-size:11px;background:${U[id].c}">${esc(ini(U[id].n))}</span>@${esc(U[id].h)}</button>`).join('')}</div>`:''}<div class="sec">À explorer</div>${gridHTML('disc',vids.slice().sort((a,b)=>likes(b)-likes(a)))}`;return}
+ const us=UIDS.filter(id=>(U[id].n+U[id].h).toLowerCase().includes(q));
+ const vs=vids.filter(v=>(v.cap+v.title+user(v.u).n).toLowerCase().includes(q)||v.tags.includes(q));
+ box.innerHTML=(us.length?`<div class="sec">Comptes</div><div class="list ulist">${us.map(id=>`<button class="row" data-act="user" data-u="${id}"><span class="pav" style="background:${U[id].c}">${esc(ini(U[id].n))}</span><span class="rt"><b>${esc(U[id].n)}</b><small>@${esc(U[id].h)} · ${fmt(U[id].f)} abonnés</small></span>${I('chev',16)}</button>`).join('')}</div>`:'')+`<div class="sec">Vidéos${vs.length?` (${vs.length})`:''}</div>${gridHTML('res',vs)}`}
+
+async function fameLoadInbox(){
+ try{
+  const [nr,mr]=await Promise.all([
+   fetch('/api/social?type=notifications',{credentials:'same-origin'}).then(r=>r.json()),
+   fetch('/api/social?type=messages',{credentials:'same-origin'}).then(r=>r.json())
+  ]);
+  if(nr.notifications) S.nf=nr.notifications.map(n=>({id:n.id,u:null,t:n.kind,txt:n.message,ts:new Date(n.created_at).getTime(),r:!!n.read_at,actor:n.handle}));
+  if(mr.threads) for(const t of mr.threads){
+   if(!U[t.peer])U[t.peer]={n:t.display_name,h:t.handle,c:'#7b61ff',bio:''};
+   if(!S.dm[t.peer])S.dm[t.peer]=[{f:'th',t:t.last_message,ts:new Date(t.last_at).getTime()}];
+  }
+  save();tabbar();
+ }catch(e){console.warn('FAME inbox sync:',e.message)}
+}
+function renderInbox(){
+ const el=$('#t-inbox');
+ if(!el.dataset.serverLoaded){el.dataset.serverLoaded='1';fameLoadInbox().then(()=>renderInbox())}inboxTab=inboxTab||'act';
+ const threads=Object.keys(S.dm).sort((a,b)=>S.dm[b].at(-1).ts-S.dm[a].at(-1).ts);
+ el.innerHTML=`<div class="hdr"><h1 style="margin:0;font-size:28px">Boîte de réception</h1><button class="glass" style="background:var(--s1)" data-act="newchat" aria-label="Nouveau message">${I('edit',20)}</button></div><div class="seg"><button class="${inboxTab==='act'?'on':''}" data-act="inbtab" data-k="act">Activité${unread()?` (${unread()})`:''}</button><button class="${inboxTab==='msg'?'on':''}" data-act="inbtab" data-k="msg">Messages</button></div><div class="scroll">${inboxTab==='act'?
+ (S.nf.length?`<div class="list">${S.nf.map(n=>{const u=n.u?user(n.u):U.fame;return`<button class="row" data-act="nf" data-id="${n.id}"><span class="pav" style="background:${u.c}">${AVI(u)}</span><span class="rt"><span>${n.u?`<b>@${esc(u.h)}</b> `:''}${esc(n.txt)}</span><small>${ago(n.ts)}</small></span>${n.r?'':'<span class="unread"></span>'}</button>`}).join('')}</div>`:`<p style="text-align:center;color:var(--mu);padding:40px">Aucune activité.</p>`):
+ (threads.length?`<div class="list">${threads.map(id=>{const m=S.dm[id].at(-1),u=U[id];return`<button class="row" data-act="chat" data-u="${id}"><span class="pav" style="background:${u.c}">${AVI(u)}</span><span class="rt"><b>${esc(u.n)}</b><small>${m.f==='me'?'Toi : ':''}${esc(m.t.slice(0,48))}</small></span><small style="color:var(--mu)">${ago(m.ts)}</small></button>`}).join('')}</div>`:`<div style="text-align:center;padding:50px 30px;color:var(--mu)"><p>Aucune conversation pour l’instant.</p><button class="btn" data-act="newchat">Nouveau message</button></div>`)}</div>`}
+let inboxTab='act',profTab='v';
+function pfHTML(id,isTab){
+ const me=id==='me',u=user(id),vs=all().filter(v=>v.u===id);
+ const myAll=me?mine():vs;
+ const foll=me?Object.keys(S.fol).length:Math.round(u.f/90);
+ const fers=me?S.fc:u.f+(S.fol[id]?1:0);
+ const lk=myAll.reduce((a,v)=>a+likes(v),0);
+ let list=me?myAll:vs;
+ if(me&&profTab==='l')list=all().filter(v=>S.liked[v.id]);if(me&&profTab==='s')list=all().filter(v=>S.saved[v.id]);
+ return`${bannerHTML(id)}<div class="pfhead"><span class="pav l" style="background:${u.c}">${AVI(u)}</span><h2 style="margin:10px 0 0;font-size:20px;display:flex;align-items:center;gap:6px">${esc(u.n)}${u.v?`<span class="ver">${I('check',11)}</span>`:''}</h2><span style="color:var(--mu)">@${esc(u.h)}</span>
+ <div class="stats"><div><b>${fmt(foll)}</b><span>Abonnements</span></div><div><b>${fmt(fers)}</b><span>Abonnés</span></div><div><b>${fmt(lk)}</b><span>J’aime</span></div></div>
+ <div style="display:flex;gap:8px">${me?`<button class="btn s sm" data-act="editprof">Modifier le profil</button><button class="btn s sm" data-act="creator">${I('chart',16)} Statistiques</button>`:`<button class="btn sm ${S.fol[id]?'s':''}" data-act="follow" data-u="${id}">${S.fol[id]?'Abonné':'Suivre'}</button><button class="btn s sm" data-act="chat" data-u="${id}">Message</button>`}</div>
+ <p style="margin:12px 0 4px;max-width:300px;color:#e6e3f5">${esc(u.bio)}</p></div>
+ ${me?`<div class="pt" style="margin-top:12px"><button class="${profTab==='v'?'on':''}" data-act="ptab" data-k="v" aria-label="Mes vidéos">${I('list',22)}</button><button class="${profTab==='l'?'on':''}" data-act="ptab" data-k="l" aria-label="Vidéos aimées">${I('heart',22)}</button><button class="${profTab==='s'?'on':''}" data-act="ptab" data-k="s" aria-label="Enregistrées">${I('bookmark',22)}</button></div>`:'<div style="height:10px"></div>'}
+ ${gridHTML((isTab?'pf':'pu')+id+profTab,list)}${me&&profTab==='v'&&!list.length?`<div style="text-align:center;padding:0 20px 20px"><button class="btn" data-act="create">${I('plus',20)} Publier ma première vidéo</button></div>`:''}`}
+function renderProfile(){
+ const el=$('#t-profile');
+ el.innerHTML=`<div class="hdr">${LOGO(32,16)}<div style="display:flex;align-items:center;gap:8px"><button class="btn s" style="height:38px;padding:0 12px;border-color:#c92a2a55;color:#ff7777;background:#c92a2a12" data-act="logout">${I('logout',17)} Déconnexion</button><button class="glass" style="background:var(--s1)" data-act="openset" aria-label="Réglages">${I('gear',21)}</button></div></div><div class="scroll">${instBar()}${pfHTML('me',true)}</div>`}
+
+/* ---------- pages de transparence et réglages ---------- */
+const tg=(k,on)=>`<button class="sw" role="switch" aria-pressed="${!!on}" aria-label="${k}" data-act="tg" data-k="${k}"></button>`;
+const lrow=(ic,col,t,sub,act,extra)=>`<button class="row" data-act="${act}"><span class="ri" style="background:${col}">${I(ic,18)}</span><span class="rt"><span>${t}</span>${sub?`<small>${sub}</small>`:''}</span><span class="rv">${extra||''}${I('chev',16)}</span></button>`;
+const trow=(ic,col,t,sub,k)=>`<div class="row"><span class="ri" style="background:${col}">${I(ic,18)}</span><span class="rt"><span>${t}</span>${sub?`<small>${sub}</small>`:''}</span>${tg(k,S.set[k])}</div>`;
+function hubHTML(){
+ const ni=Object.values(S.int).filter(x=>x>0).length;
+ return`<div class="note">Fame t’explique ce qu’elle fait : pourquoi tu vois une vidéo, ce qu’elle sait de toi, comment elle modère. Tout est modifiable.</div>
+ ${appHTML()}<div class="gh">Mon fil</div><div class="list">${trow('spark','#7b61ff','Fil trié par l’algorithme','Désactive-le pour un fil purement chronologique','algo')}${lrow('list','#2b6cff','Mes centres d’intérêt',`${ni} sujet${ni>1?'s':''} suivi${ni>1?'s':''}`,'openint')}${trow('spark','#a855f7','Afficher les contenus IA','Ils restent toujours étiquetés','ai')}${trow('flag','#e67700','Afficher les contenus sponsorisés','Toujours signalés comme tels','spons')}${trow('bell','#d9480f','Bandeau d’annonces','Le bandeau défilant en haut de l’accueil','tick')}</div>
+ <div class="gh">Mes données</div><div class="list">${lrow('eye','#0b7285','Données collectées','Ce que Fame a enregistré','opendata')}</div>
+ <div class="gh">Modération</div><div class="list">${lrow('flag','#c2255c','Mes signalements',`${S.rep.length} signalement${S.rep.length>1?'s':''}`,'openrep')}</div>
+ <div class="gh">Bien-être</div><div class="list">${trow('clock','#087f5b','Rappel de pause','Un rappel doux quand tu regardes longtemps','well')}${S.set.well?`<div class="row"><span class="rt">Rappel après</span><span style="display:flex;gap:6px">${[15,30,60].map(m=>`<button class="pill" style="height:32px;${S.set.lim===m?'background:#fff;color:#111':''}" data-act="setlim" data-m="${m}">${m} min</button>`).join('')}</span></div>`:''}<div class="row"><span class="rt"><span>Temps aujourd’hui</span></span><span class="rv">${Math.round(S.wd.s/60)} min</span></div></div>
+ <div class="gh">Compte</div><div class="list">${lrow('user','#5f3dc4','Modifier mon profil','','editprof')}${lrow('chart','#d9480f','Statistiques créateur','','creator')}${lrow('logout','#c92a2a','Se déconnecter','Fermer cette session sur cet appareil','logout')}</div>
+ <div class="gh">À propos</div><div class="list">${lrow('shield','#0b7285','Conditions d’utilisation','','opent')}${lrow('lock','#364fc7','Politique de confidentialité','','openpriv')}${lrow('flag','#c2255c','Règles de la communauté','','openrules')}${lrow('play','#5f3dc4','Revoir la présentation','','replayob')}<div class="row"><span class="rt">Version</span><span class="rv">${VER}</span></div></div>`}
+function intHTML(){
+ const pos=Object.entries(S.int).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),neg=Object.entries(S.int).filter(x=>x[1]<0);
+ const mx=Math.max(1,...pos.map(x=>x[1]));
+ return`<div class="note">Ces sujets viennent de tes likes, enregistrements, commentaires et du temps passé. Retire-en un et l’algorithme l’oublie.</div>
+ <div class="gh">Je veux en voir plus</div>${pos.length?`<div class="list">${pos.map(([t,w])=>`<div class="row"><span class="rt" style="flex:none;width:96px;font-weight:700">#${esc(t)}</span><div class="bar"><i style="width:${Math.max(8,w/mx*100)}%"></i></div><button data-act="rmint" data-t="${esc(t)}" style="color:#ff6b81;font-size:14px;font-weight:700">Retirer</button></div>`).join('')}</div>`:`<p class="gf">Aucun pour l’instant. Aime ou enregistre des vidéos pour que ton fil apprenne.</p>`}
+ ${neg.length?`<div class="gh">Je veux en voir moins</div><div class="list">${neg.map(([t])=>`<div class="row"><span class="rt" style="font-weight:700">#${esc(t)}</span><button data-act="rmint" data-t="${esc(t)}" style="color:#8f7cff;font-size:14px;font-weight:700">Rétablir</button></div>`).join('')}</div>`:''}
+ <div style="padding:20px 16px 0"><button class="btn s full" data-act="resetint">Réinitialiser tous mes centres d’intérêt</button></div>`}
+function dataHTML(){
+ const n=o=>Object.keys(o).length,c=Object.values(S.cmts).reduce((a,x)=>a+x.length,0);
+ const rows=[['Vidéos aimées',n(S.liked)],['Vidéos enregistrées',n(S.saved)],['Commentaires publiés',c],['Comptes suivis',n(S.fol)],['Centres d’intérêt',n(S.int)],['Signalements',S.rep.length],['Mes vidéos publiées',S.mine.length],['Temps aujourd’hui',Math.round(S.wd.s/60)+' min']];
+ return`<div class="note">Les données de compte et les publications sont synchronisées avec F&T DATABASE. Les fichiers vidéo publiés sont hébergés séparément. Tes préférences de fil et certaines données d’usage restent locales. Aucune donnée de localisation ou de contacts n’est collectée.</div><div class="gh">Ce que Fame a enregistré</div><div class="list">${rows.map(r=>`<div class="row"><span class="rt">${r[0]}</span><span class="rv">${r[1]}</span></div>`).join('')}</div>
+ <div style="padding:20px 16px 0;display:flex;flex-direction:column;gap:10px"><button class="btn s full" data-act="exportdata">${I('download',20)} Exporter mes données locales (JSON)</button><button class="btn red full" data-act="deldata">${I('trash',20)} Réinitialiser mes données locales</button></div>`}
+function repHTML(){
+ const st=r=>['En attente : l’examen par l’équipe démarrera avec la connexion au serveur','#ffb347'];
+ return`<div class="note">Chaque signalement a un statut visible et un motif. Tu sais toujours où en est ta demande.</div><div class="gh">Mes signalements</div>${S.rep.length?`<div class="list">${S.rep.slice().reverse().map(r=>{const[t,c]=st(r);return`<div class="row"><span class="rt"><b>${esc(r.t)}</b><small>Motif : ${esc(REASONS[r.r])} · ${ago(r.ts)}</small><small style="color:${c}">${t}</small></span></div>`}).join('')}</div>`:`<p class="gf">Aucun signalement. Utilise Partager › Signaler sur une vidéo.</p>`}
+ <div class="gh">Règles appliquées</div><p class="gf" style="padding-top:0">Règle prévue pour le lancement : quand une vidéo est retirée ou moins diffusée, la raison est expliquée au créateur et un recours est possible.</p>`}
+function creatorHTML(){
+ const ms=mine();if(!ms.length)return`<div style="text-align:center;padding:50px 30px;color:var(--mu)"><p>Publie une vidéo pour voir tes statistiques et savoir pourquoi elle est montrée.</p><button class="btn" data-act="create">Créer une vidéo</button></div>`;
+ return`<div class="note">Les statistiques se rempliront quand d’autres personnes regarderont tes vidéos.</div>${ms.map(v=>`<div class="gh">${esc(v.title||v.cap.slice(0,30))}</div><div class="list"><div class="row"><span class="rt">Vues</span><b>${fmt(v.vw||0)}</b></div><div class="row"><span class="rt">J’aime</span><b>${fmt(likes(v))}</b></div><div class="row"><span class="rt">Commentaires</span><b>${(S.cmts[v.id]||[]).length}</b></div><div class="row"><span class="rt"><span>Pourquoi elle est montrée</span><small>${v.vw?`${S.set.algo?'Abonnés 40 % · Intérêts des spectateurs 45 % · Découverte 15 %':'Fil chronologique'}`:'Pas encore de vues'}</small></span></div></div>`).join('')}`}
+function editHTML(){return`<div style="padding:16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:16px"><span class="pav l" id="avp" style="background:${S.me.c}">${AVI(S.me)}</span><div style="display:flex;flex-direction:column;gap:8px"><button class="btn s sm" data-act="pickav">${I('camera',18)} Importer une photo</button><button class="btn s sm" id="rmavb" data-act="rmav" style="${S.me.av?'':'display:none'}">Retirer la photo</button></div></div><label>Nom<input class="in" id="en" maxlength="30" value="${esc(S.me.n)}"></label><label>Identifiant<input class="in" id="eh" maxlength="24" value="${esc(S.me.h)}"></label><label>Bio<textarea class="in" id="eb" maxlength="120">${esc(S.me.bio)}</textarea></label><div>Couleur</div><div class="sw-col" id="ec">${['#7b61ff','#e8590c','#1c7ed6','#2b8a3e','#c2255c','#0b7285'].map(c=>`<button style="background:${c}" class="${S.me.c===c?'on':''}" data-act="pcol" data-c="${c}" aria-label="Couleur ${c}"></button>`).join('')}</div><button class="btn full" data-act="saveprof">Enregistrer</button></div>`}
+
+/* ---------- messages ---------- */
+async function openChat(id){
+ const u=user(id);S.dm[id]=S.dm[id]||[];
+ const bub=m=>`<div class="bub ${m.f==='me'?'me':'th'}">${esc(m.t)}</div>`;
+ const pg=openPage(()=>`<div id="msgs" style="display:flex;flex-direction:column;padding:12px 14px;min-height:100%">${S.dm[id].map(bub).join('')}</div>`,esc(u.n),{static:1});
+ const b=$('.body',pg);b.style.display='flex';b.style.flexDirection='column';
+ pg.insertAdjacentHTML('beforeend',`<form class="sfoot" id="cf"><input class="field" id="ci" placeholder="Message…" aria-label="Message" autocomplete="off" maxlength="500"><button class="btn sm" aria-label="Envoyer">${I('send',18)}</button></form>`);
+ const load=async()=>{
+  try{const r=await fetch('/api/social?type=thread&peer='+encodeURIComponent(id),{credentials:'same-origin'});const j=await r.json();if(!r.ok)throw new Error(j.error||'Messages indisponibles.');
+   S.dm[id]=(j.messages||[]).map(m=>({f:m.sender_id===FAME_UID?'me':'th',t:m.body,ts:new Date(m.created_at).getTime()}));
+   $('#msgs',pg).innerHTML=S.dm[id].map(bub).join('');b.scrollTop=b.scrollHeight;save();
+  }catch(e){toast(e.message)}
+ };
+ await load();
+ let sending=false;
+ $('#cf',pg).onsubmit=async e=>{e.preventDefault();if(sending)return;const i=$('#ci',pg),btn=$('#cf button',pg),t=i.value.trim();if(!t)return;sending=true;i.disabled=true;if(btn)btn.disabled=true;
+  try{await fameSocial('message',{userId:id,body:t});S.dm[id].push({f:'me',t,ts:Date.now()});$('#msgs',pg).insertAdjacentHTML('beforeend',bub({f:'me',t}));i.value='';b.scrollTop=b.scrollHeight;save()}
+  catch(err){toast(err.message)}finally{sending=false;i.disabled=false;if(btn)btn.disabled=false;i.focus()}
+ };
+ b.scrollTop=b.scrollHeight
+}
+
+/* ---------- création ---------- */
+let D=null;
+function createStart(){
+ D={mode:'',title:'',pal:'nuit',shape:'orbs',blob:null,url:'',dur:10,ai:0,sp:0,spn:'',source:'',cm:1,vis:'all',cap:'',requestId:(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}))};
+ const pg=openPage(()=>`<div class="note">Choisis comment créer. Tu pourras indiquer si le contenu est généré par IA ou sponsorisé avant de publier.</div><div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+ <button class="row" style="background:var(--s1);border-radius:16px;border:0" data-act="cmode" data-m="text"><span class="ri" style="background:#7b61ff">${I('type',20)}</span><span class="rt"><b>Vidéo texte animée</b><small>Écris un message sur un fond animé</small></span>${I('chev',16)}</button>
+ <label class="row" style="background:var(--s1);border-radius:16px;cursor:pointer"><span class="ri" style="background:#e8590c">${I('upload',20)}</span><span class="rt"><b>Importer une vidéo</b><small>Depuis ton appareil · 100 Mo maximum</small></span>${I('chev',16)}<input type="file" id="vf" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,.mp4,.webm,.mov,.m4v" hidden></label>
+ <button class="row" style="background:var(--s1);border-radius:16px;border:0" data-act="cmode" data-m="rec"><span class="ri" style="background:#c2255c">${I('camera',20)}</span><span class="rt"><b>Filmer</b><small>Utilise la caméra et le micro</small></span>${I('chev',16)}</button></div>`,'Créer',{static:1});
+ $('#vf',pg).onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>100*1024*1024){toast('Fichier trop lourd : 100 Mo maximum.');e.target.value='';return}if(!f.type.startsWith('video/')){toast('Choisis un fichier vidéo valide.');return}D.mode='file';D.blob=f;D.url=URL.createObjectURL(f);const t=document.createElement('video');t.preload='metadata';t.onloadedmetadata=()=>{D.dur=Math.round(t.duration)||10};t.src=D.url;detailsPage()}}
+function textPage(){
+ const pg=openPage(()=>`<div style="position:relative;height:340px;margin:12px 16px;border-radius:18px;overflow:hidden" id="pv"></div><div style="padding:0 16px;display:flex;flex-direction:column;gap:12px"><input class="in" id="tt" maxlength="40" placeholder="Ton message (40 caractères max)" value="${esc(D.title)}" aria-label="Message"><div class="sw-col">${PALN.map(p=>`<button style="background:linear-gradient(135deg,${PAL[p][0]},${PAL[p][1]})" class="${D.pal===p?'on':''}" data-act="pal" data-p="${p}" aria-label="Palette ${p}"></button>`).join('')}</div><div class="hs" style="padding:0">${SHAPES.map(s=>`<button class="pill ${D.shape===s?'on':''}" data-act="shape" data-s="${s}">${{orbs:'Orbes',rings:'Ondes',rays:'Rayons',grid:'Lignes'}[s]}</button>`).join('')}</div><button class="btn full" data-act="next" id="nx">Suivant</button></div>`,'Vidéo texte',{static:1});
+ const pv=()=>{$('#pv',pg).innerHTML=sceneHTML({sc:PAL[D.pal],shape:D.shape,title:D.title||'Ton message ici'});$('#nx',pg).disabled=!D.title.trim()};
+ pg.__pv=pv;pv();$('#tt',pg).oninput=e=>{D.title=e.target.value;pv()}}
+async function recPage(){
+ const pg=openPage(()=>`<div style="position:relative;margin:12px 16px;border-radius:18px;overflow:hidden;background:#000;height:420px"><video id="rv" muted playsinline autoplay style="width:100%;height:100%;object-fit:cover"></video><p id="rm" style="position:absolute;inset:0;margin:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mu)">Autorise la caméra pour filmer…</p></div><div style="display:flex;justify-content:center;padding:6px"><button class="btn" id="rb" disabled>${I('camera',20)} Démarrer</button></div>`,'Filmer',{static:1});
+ let stream,rec,chunks=[],t0=0;pg.__onclose=()=>stream&&stream.getTracks().forEach(t=>t.stop());
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});if(!pg.isConnected){stream.getTracks().forEach(t=>t.stop());return}
+  $('#rv',pg).srcObject=stream;$('#rm',pg).remove();const b=$('#rb',pg);b.disabled=false;
+  b.onclick=()=>{if(rec&&rec.state==='recording'){rec.stop();return}chunks=[];const mt=['video/webm;codecs=vp9,opus','video/webm','video/mp4'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.onstop=()=>{const bl=new Blob(chunks,{type:rec.mimeType||'video/webm'});D.mode='file';D.blob=bl;D.url=URL.createObjectURL(bl);D.dur=Math.max(1,Math.round((Date.now()-t0)/1000));stream.getTracks().forEach(t=>t.stop());detailsPage()};t0=Date.now();rec.start();b.innerHTML=`${I('stop',20)} Arrêter`}
+ }catch(e){const m=$('#rm',pg);if(m)m.innerHTML=`Caméra indisponible ou refusée.<br>Tu peux importer une vidéo à la place.`}}
+function detailsPage(){
+ const pg=openPage(()=>`<div style="padding:16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:12px"><div class="thumb" style="width:90px;flex:none;border-radius:12px;pointer-events:none">${D.mode==='file'?`<video src="${D.url}#t=0.2" muted playsinline preload="metadata"></video>`:sceneHTML({sc:PAL[D.pal],shape:D.shape,title:D.title})}</div><textarea class="in" id="dc" maxlength="150" placeholder="Décris ta vidéo… ajoute des #hashtags" aria-label="Description">${esc(D.cap)}</textarea></div>
+ <div class="list" style="margin:0">${trow2('spark','#7b61ff','Généré ou retouché par IA','Obligatoire si l’image ou la voix est créée ou modifiée par IA','ai')}${trow2('flag','#e67700','Contenu sponsorisé','Collaboration rémunérée avec une marque','sp')}<div class="row" id="spw" style="${D.sp?'':'display:none'}"><input class="in" id="spn" maxlength="40" placeholder="Nom de la marque" aria-label="Marque" value="${esc(D.spn)}"></div><div class="row"><span class="ri" style="background:#0f6e57">${I('shield',18)}</span><input class="in" id="src" maxlength="80" placeholder="Source (facultatif, pour les infos)" aria-label="Source" value="${esc(D.source)}" style="background:none;padding:0"></div>${trow2('comment','#2b6cff','Autoriser les commentaires','','cm')}</div>
+ <div class="seg" style="margin:0">${[['all','Tous'],['fol','Abonnés'],['me','Moi']].map(([k,l])=>`<button class="${D.vis===k?'on':''}" data-act="vis" data-k="${k}">${l}</button>`).join('')}</div>
+ <button class="btn full" data-act="publish">Publier sur Fame ★</button><div id="upload-status" class="note" style="display:none;margin:0" role="status" aria-live="polite"></div><div id="upload-progress" class="upload-progress" style="display:none" aria-hidden="true"><i id="upload-progress-fill"></i></div></div>`,'Détails',{static:1});
+ const g=()=>{D.cap=$('#dc',pg).value;D.spn=$('#spn',pg).value;D.source=$('#src',pg).value};pg.__g=g;
+ pg.addEventListener('input',g)}
+const trow2=(ic,col,t,sub,k)=>`<div class="row"><span class="ri" style="background:${col}">${I(ic,18)}</span><span class="rt"><span>${t}</span>${sub?`<small>${sub}</small>`:''}</span><button class="sw" role="switch" aria-pressed="${!!D[k]}" aria-label="${t}" data-act="dtg" data-k="${k}"></button></div>`;
+let publishInFlight=false;
+async function ensureFameSession(){
+ const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.authenticated||!j.user?.id)throw new Error('Ta connexion FAME a expiré. Reconnecte-toi avant de publier.');
+ FAME_UID=j.user.id;
+ return j.user;
+}
+function videoMime(file){
+ const raw=String(file.type||'').split(';')[0].trim().toLowerCase();
+ if(['video/mp4','video/webm','video/quicktime','video/x-m4v'].includes(raw))return raw;
+ const ext=String(file.name||'').split('.').pop().toLowerCase();
+ return ({mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/x-m4v'})[ext]||'';
+}
+async function publish(){
+ if(publishInFlight)return;
+ const pg=pages[pages.length-1];if(!pg||!D)return;
+ if(pg.__g)pg.__g();
+ if(D.sp&&!D.spn.trim()){toast('Indique le nom de la marque pour une vidéo sponsorisée.');return}
+ publishInFlight=true;
+ const cap=D.cap.trim()||D.title||'Sans titre';
+ let mediaData='',mediaType='',mediaUrl='';
+ const status=$('#upload-status',pg),button=$('[data-act="publish"]',pg),bar=$('#upload-progress',pg),fill=$('#upload-progress-fill',pg);
+ const showStatus=(message)=>{if(status){status.style.display='block';status.textContent=message}};
+ const showProgress=(percent,indeterminate=false)=>{
+  if(bar)bar.style.display='block';
+  if(bar)bar.classList.toggle('indeterminate',!!indeterminate);
+  if(fill&&!indeterminate)fill.style.width=Math.max(0,Math.min(100,percent))+'%';
+ };
+ if(button){button.disabled=true;button.textContent='Publication en cours…'}
+ try{
+  // Vérifier la session avant de transférer le moindre octet.
+  await ensureFameSession();
+  if(D.mode==='file'&&D.blob){
+   if(D.blob.size>100*1024*1024)throw new Error('La limite est de 100 Mo par vidéo.');
+   mediaType=videoMime(D.blob);
+   if(!mediaType)throw new Error('Format non reconnu. Utilise MP4, WebM, MOV ou M4V.');
+   showStatus('Préparation de l’envoi…');showProgress(0,true);
+   if(D.mediaUrl){mediaUrl=D.mediaUrl;showProgress(100);}
+   else{
+    const {upload}=await import('https://esm.sh/@vercel/blob@2.0.0/client?bundle');
+    const ext=({'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','video/x-m4v':'m4v'})[mediaType];
+    const nonce=(crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    const blob=await upload(`fame/${FAME_UID}/${nonce}.${ext}`,D.blob,{
+     access:'public',handleUploadUrl:'/api/media/upload',multipart:true,contentType:mediaType,
+     onUploadProgress:event=>{
+      const pct=Number(event.percentage)||0;
+      showProgress(pct);
+      showStatus(`Envoi de la vidéo : ${Math.round(pct)} %`);
+     }
+    });
+    if(!blob?.url)throw new Error('Le stockage n’a pas renvoyé de lien vidéo.');
+    mediaUrl=blob.url;D.mediaUrl=mediaUrl;showProgress(100);
+   }
+  }
+  showStatus('Enregistrement dans F&T DATABASE…');
+  const result=await fameSocial('publish',{caption:cap,title:D.title||cap.slice(0,30),visibility:D.vis==='fol'?'followers':D.vis,commentsOn:!!D.cm,mediaData,mediaType,mediaUrl,requestId:D.requestId});
+  const p=result.post,id=p.id;
+  const m={id,cap:p.caption,title:p.title||cap.slice(0,30),sc:PAL[D.pal],shape:D.shape,ts:new Date(p.created_at).getTime(),dur:D.mode==='file'?Math.min(180,D.dur):10,ai:D.ai?1:0,sp:D.sp?D.spn.trim():0,source:D.source.trim(),vis:D.vis,cmOk:D.cm,l:0,vw:0,blob:false,src:p.media_data||mediaUrl||undefined,mediaType:p.media_type||mediaType,u:FAME_UID||'me'};
+  if(!S.mine.some(x=>x.id===id))S.mine.push(m);S.cmts[id]=S.cmts[id]||[];save();
+  if(fill)fill.style.width='100%';
+  showStatus('Publication enregistrée.');
+  while(pages.length)back();
+  setTab('profile');profTab='v';renderProfile();
+  toast(D.vis==='all'?'Publication enregistrée sur F&T DATABASE.':'Publication enregistrée avec sa visibilité.');
+  setHtab(htab);
+ }catch(e){
+  showStatus(e.message||'Publication impossible. Réessaie.');
+  if(button){button.disabled=false;button.textContent='Réessayer la publication'}
+  toast(e.message||'Publication impossible. Réessaie.');
+ }finally{publishInFlight=false}
+}
+
+/* ---------- ouverture d'un lecteur plein écran ---------- */
+function openViewer(list,i){
+ const pg=document.createElement('div');pg.className='page vwp';pg.__prev=top;setTop(null);
+ pg.innerHTML=`<div class="feed vw" id="vw"></div><div class="top" style="padding-top:max(env(safe-area-inset-top),12px)"><div class="toprow"><button class="glass" data-act="back" aria-label="Retour">${I('back',22)}</button>${LOGO(24,12)}<button class="glass" data-act="mute" aria-label="Son">${I(S.set.snd?'vol':'mute',20)}</button></div></div>`;
+ pages.push(pg);app.append(pg);const f=$('#vw',pg);setTop(f);mountFeed(f,list,i)}
+function userPage(id){
+ if(id==='me'){setTab('profile');while(pages.length)back();return}
+ openPage(()=>pfHTML(id,false),`@${esc(user(id).h)}`)}
+
+/* ---------- bannières, installation, notifications, légal, présentation ---------- */
+const VER='1.1.1';
+const LEGAL={"terms": {"title": "Conditions d’utilisation", "short": "Conditions", "date": "9 décembre 2026", "s": [["1. Objet", ["Fame est une application de vidéos courtes éditée par [ÉDITEUR À COMPLÉTER]. En l’utilisant, tu acceptes ces conditions.", "Le profil, les publications, les commentaires, les abonnements et les messages liés à ton compte sont synchronisés avec F&T DATABASE. Les fichiers vidéo publiés sont hébergés dans le stockage vidéo du service. Certains réglages et données de confort restent enregistrés localement sur ton appareil."]], ["2. Âge minimum", ["Tu dois avoir au moins 13 ans. Si la loi de ton pays fixe un âge plus élevé, c’est cet âge qui s’applique. Les mineurs doivent avoir l’accord d’un parent ou d’un tuteur légal lorsque la loi l’exige."]], ["3. Ton contenu", ["Tu restes propriétaire de tes vidéos. Tu confirmes avoir le droit d’utiliser tout ce qu’elles contiennent : images, musiques, voix, textes.", "Lorsque tu publies une vidéo, tu demandes son transfert vers le stockage en ligne afin qu’elle puisse être lue par les personnes autorisées par tes réglages de visibilité. Tu restes propriétaire de ton contenu."]], ["4. Transparence des contenus", ["Tu t’engages à indiquer lorsqu’un contenu est généré ou retouché par IA, et lorsqu’il fait l’objet d’une collaboration rémunérée. Fame affiche ces mentions sur la vidéo."]], ["5. Comportements interdits", ["Tu respectes les Règles de la communauté. Sont notamment interdits : l’usurpation d’identité, le spam, les arnaques, la diffusion de logiciels malveillants, la collecte automatisée de données et le contournement des mesures de sécurité."]], ["6. Modération et recours", ["Tu peux signaler un contenu. Chaque signalement a un statut visible dans Transparence › Modération. Quand un contenu est retiré ou moins diffusé, le motif est expliqué au créateur et un recours est possible."]], ["7. Disponibilité et responsabilité", ["Fame est fournie « en l’état », sans garantie de disponibilité continue. Les données de compte et les publications synchronisées sont conservées côté serveur ; les réglages locaux peuvent être effacés en supprimant les données du navigateur. Pour demander l’effacement d’une publication, utilise l’option de suppression dans ton profil.", "Rien dans ces conditions ne limite les responsabilités qui ne peuvent pas l’être par la loi."]], ["8. Modifications", ["Nous pouvons mettre à jour ces conditions. Les changements importants sont annoncés dans l’appli avant leur entrée en vigueur."]], ["9. Droit applicable et contact", ["Ces conditions sont régies par le droit du pays où l’éditeur est établi, sans te priver des protections impératives de ton pays de résidence.", "Contact : [E-MAIL À COMPLÉTER]"]]]}, "privacy": {"title": "Politique de confidentialité", "short": "Confidentialité", "date": "9 décembre 2026", "s": [["1. Qui est responsable", ["[ÉDITEUR À COMPLÉTER]. Contact : [E-MAIL À COMPLÉTER]."]], ["2. Ce que Fame enregistre", ["Côté serveur : ton profil de compte, les publications et leurs liens vidéo, les commentaires, les likes, les abonnements, les notifications et les messages. Sur ton appareil : certains réglages, l’historique de visionnage et les préférences utilisées pour personnaliser ton fil.", "La liste exacte et les chiffres sont dans Transparence › Mes données."]], ["3. Ce que Fame ne collecte pas", ["Ni localisation, ni contacts, ni identifiant publicitaire. La caméra et le micro ne sont utilisés que lorsque tu choisis de filmer. Une vidéo n’est transférée au stockage en ligne que lorsque tu l’envoies volontairement pour la publier."]], ["4. Hébergement et traceurs", ["Fame utilise F&T DATABASE pour les données de compte et les interactions sociales, ainsi que Vercel Blob pour les fichiers vidéo publiés. Fame n’utilise pas de cookie publicitaire ni d’outil de mesure d’audience dans cette version.", "Une exception technique : ton navigateur télécharge la police d’écriture Pacifico depuis Google Fonts. Google peut donc voir l’adresse IP de ton appareil à cette occasion."]], ["5. L’algorithme", ["Le tri de ton fil est calculé sur ton appareil à partir de tes interactions. Tu peux voir pourquoi chaque vidéo t’est montrée, modifier tes centres d’intérêt, ou désactiver l’algorithme pour un fil chronologique."]], ["6. Notifications", ["Les notifications sont facultatives et locales. La permission du navigateur n’est demandée que lorsque tu les actives, et tu peux les couper à tout moment."]], ["7. Tes droits", ["Accès et portabilité : « Exporter mes données » te donne un fichier JSON des données locales disponibles. La suppression d’une vidéo depuis ton profil retire sa publication et tente de supprimer son fichier du stockage. La réinitialisation locale ne supprime pas ton compte ni les données déjà synchronisées sur le serveur."]], ["8. Durée de conservation", ["Les données de compte sont conservées jusqu’à leur suppression ou à la fermeture du compte selon les procédures disponibles. Les réglages locaux restent sur ton appareil jusqu’à leur effacement."]], ["9. Mineurs", ["Fame s’adresse aux personnes de 13 ans et plus. Nous ne cherchons pas à collecter de données sur de plus jeunes enfants."]], ["10. Évolutions", ["Les fournisseurs techniques peuvent traiter les données nécessaires à l’hébergement de FAME, à la base de données et au stockage des vidéos. Les changements importants de traitement seront annoncés dans l’application."]]]}, "rules": {"title": "Règles de la communauté", "short": "Règles", "date": "9 décembre 2026", "s": [["L’esprit de Fame", ["Créer, apprendre et s’amuser, dans le respect des autres. Ces règles s’appliquent à tout le monde, y compris aux comptes vérifiés."]], ["Respect et sécurité", ["Pas de harcèlement, de haine ni de menaces envers une personne ou un groupe. Pas de contenu qui encourage la violence, l’automutilation ou des actes dangereux."]], ["Informations fiables", ["Pas de désinformation susceptible de causer un tort réel, notamment sur la santé. Pour l’actualité, la science ou la santé, cite tes sources dans la description : Fame les met en avant sur la vidéo."]], ["IA et publicité", ["Indique quand une image ou une voix est générée ou retouchée par IA. Indique toute collaboration rémunérée avec une marque. Ne pas le faire est un motif de signalement."]], ["Spam et arnaques", ["Pas de faux concours, de liens trompeurs, de demandes d’argent ou de données personnelles sous un faux prétexte, ni de publication en masse."]], ["Protection des mineurs", ["Pas de contenu qui met en danger des enfants ou les expose. Ne publie pas d’images de mineurs sans l’accord de leurs responsables."]], ["Vie privée des autres", ["Ne publie pas les coordonnées, l’adresse ou les images privées d’une personne sans son accord."]], ["Ce qui se passe en cas de problème", ["Selon la gravité : vidéo moins diffusée, retirée, ou compte limité. Le motif est toujours expliqué et un recours est possible. Tu peux signaler une vidéo depuis Partager › Signaler et suivre la décision dans Transparence › Modération."]]]}};
+const TICK=['Bienvenue sur Fame : touche « Pourquoi cette vidéo ? » pour comprendre ton fil','Les contenus IA et sponsorisés sont toujours étiquetés','Ton fil, tes règles : désactive l’algorithme dans Transparence','Besoin d’une pause ? Active le rappel bien-être'];
+const tickerHTML=()=>{if(!S.set.tick)return'';const g=TICK.map(t=>`<span>${esc(t)}</span>`).join('');return`<div class="ticker" role="region" aria-label="Annonces"><div class="tk-w"><button class="tk-tr" data-act="openset" aria-label="Annonces : ouvrir Transparence"><span class="tk-g">${g}</span><span class="tk-g dup" aria-hidden="true">${g}</span></button></div><button class="tk-x" data-act="tickx" aria-label="Fermer le bandeau">${I('x',14)}</button></div>`};
+const bnPal=id=>PAL[id==='me'?(PAL[S.me.bn]?S.me.bn:'nuit'):PALN[hash(id)%PALN.length]];
+const bnMedia=id=>{if(id!=='me'||!S.me.bnk||!urls.bn)return'';return S.me.bnk==='vid'?`<video src="${urls.bn}" muted loop playsinline preload="auto" ${matchMedia('(prefers-reduced-motion: reduce)').matches?'':'autoplay'}></video>`:`<img src="${urls.bn}" alt="">`};
+const bannerHTML=id=>{const[a,b,c]=bnPal(id);return`<div class="pbanner" style="--a:${a};--b:${b};--c:${c}">${bnMedia(id)}${id==='me'?`<button class="glass ed" data-act="editbn" aria-label="Changer la bannière">${I('camera',18)}</button>`:''}</div>`};
+
+const AVI=u=>u.av?`<img src="${u.av}" alt="">`:esc(ini(u.n));
+function refreshAv(){const p=$('#avp'),b=$('#rmavb');if(p)p.innerHTML=AVI(S.me);if(b)b.style.display=S.me.av?'':'none'}
+function pickFile(accept,cb){const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>{const f=i.files&&i.files[0];if(f)cb(f)};i.click()}
+async function imgData(f,w,h,q,asBlob){
+ if(!/^image\//.test(f.type)||f.size>20*1024*1024)throw new Error('img');
+ const bm=await createImageBitmap(f,{imageOrientation:'from-image'});
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ const s=Math.max(w/bm.width,h/bm.height),dw=bm.width*s,dh=bm.height*s;x.drawImage(bm,(w-dw)/2,(h-dh)/2,dw,dh);if(bm.close)bm.close();
+ return asBlob?await new Promise(r=>c.toBlob(r,'image/jpeg',q)):c.toDataURL('image/jpeg',q)}
+const vidDur=f=>new Promise(res=>{const v=document.createElement('video'),u=URL.createObjectURL(f);const end=d=>{URL.revokeObjectURL(u);res(d)};v.preload='metadata';v.onloadedmetadata=()=>end(v.duration||0);v.onerror=()=>end(0);setTimeout(()=>end(0),8000);v.src=u});
+function clearBn(){if(urls.bn){URL.revokeObjectURL(urls.bn);delete urls.bn}S.me.bnk='';idbDel('bn:me')}
+async function setBn(blob,k){if(urls.bn)URL.revokeObjectURL(urls.bn);await idbPut('bn:me',blob);urls.bn=URL.createObjectURL(blob);S.me.bnk=k;save();refreshSheet();renderProfile()}
+const bnSheetHTML=()=>{const cur=PAL[S.me.bn]?S.me.bn:'nuit',[a,b,c]=PAL[cur];return`<div class="pbanner" style="--a:${a};--b:${b};--c:${c}">${bnMedia('me')}</div><div class="bnbtns"><button class="btn sm" data-act="pickbn">${I('upload',18)} Photo ou courte vidéo</button>${S.me.bnk?`<button class="btn s sm" data-act="rmbn">Retirer</button>`:''}</div><p class="gf" style="padding:0 16px 10px">Photo : recadrée en 3:1. Vidéo : 15 secondes maximum, 25 Mo maximum, lue sans le son.</p><div class="gh" style="padding:6px 16px 8px">Ou un dégradé</div><div class="sw-col" style="padding:0 16px 14px">${PALN.map(p=>`<button style="background:linear-gradient(135deg,${PAL[p][0]},${PAL[p][1]})" class="${cur===p&&!S.me.bnk?'on':''}" data-act="setbn" data-p="${p}" aria-label="Dégradé ${p}"></button>`).join('')}</div>`};
+let defer=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const canInstallUI=()=>!standalone()&&location.protocol!=='file:';
+const instBar=()=>(!canInstallUI()||S.instOff)?'':`<div class="instbar"><span class="ri">${I('download',18)}</span><span class="rt"><b>Installe Fame</b><small>Plein écran et accès hors ligne</small></span><button class="btn sm" data-act="install">Installer</button><button class="ix" data-act="instx" aria-label="Masquer">${I('x',16)}</button></div>`;
+function installInfo(){
+ return`<div class="why-r"><p style="margin:0;color:var(--mu)">${isIOS?'Sur iPhone et iPad, l’installation se fait depuis Safari :':'Ton navigateur n’a pas proposé l’installation automatique. Tu peux la lancer à la main :'}</p></div>
+ <ol class="steps">${isIOS?`<li>Touche le bouton <b>Partager</b> ${I('share',16)} de Safari.</li><li>Choisis <b>« Sur l’écran d’accueil »</b>.</li><li>Touche <b>Ajouter</b>.</li>`:`<li>Ouvre le menu du navigateur (⋮ ou ⋯).</li><li>Choisis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</li>`}</ol>
+ <div class="warn"><b>À savoir avant d’installer</b><br>Les publications et les données de compte sont synchronisées en ligne. Les réglages locaux peuvent être effacés avec les données du navigateur. La suppression d’une vidéo depuis ton profil retire aussi sa publication.${isIOS?'<br><br>Sur iPhone et iPad, les notifications ne fonctionnent qu’une fois Fame ajoutée à l’écran d’accueil.':''}</div>`}
+async function install(){
+ if(defer){const d=defer;defer=null;d.prompt();let r={};try{r=await d.userChoice}catch(e){}
+  toast(r.outcome==='accepted'?'Installation en cours…':'Tu pourras installer Fame plus tard depuis Transparence.');
+  if(tab==='profile')renderProfile();return}
+ openSheet('Installer Fame',installInfo)}
+const notifState=()=>!('Notification' in window)?'Non disponibles sur ce navigateur':Notification.permission==='denied'?'Bloquées dans les réglages du navigateur':S.set.notif?'Activées':'Désactivées';
+async function notif(){
+ if(!('Notification' in window)){toast('Les notifications ne sont pas disponibles sur ce navigateur.');return}
+ if(S.set.notif){S.set.notif=0;save();repaint();return}
+ if(isIOS&&!standalone()){openSheet('Notifications',installInfo);return}
+ let p=Notification.permission;
+ if(p==='default'){try{p=await Notification.requestPermission()}catch(e){}}
+ if(p==='granted'){S.set.notif=1;save();repaint();notify('Notifications activées','Tu seras prévenu des likes, commentaires et nouveaux abonnés.',1)}
+ else toast('Notifications refusées. Tu peux les autoriser dans les réglages du navigateur.')}
+function notify(t,b,force){
+ if(!S.set.notif||!('Notification' in window)||Notification.permission!=='granted'||(!force&&!document.hidden))return;
+ const o={body:b,icon:'icon-192.png',badge:'icon-192.png',tag:'fame'};
+ const fb=()=>{try{new Notification(t,o)}catch(e){}};
+ if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(t,o):fb()).catch(fb);else fb()}
+const appHTML=()=>`<div class="gh">Appli</div><div class="list">${standalone()?`<div class="row"><span class="ri" style="background:#2fcf8c">${I('check',18)}</span><span class="rt"><span>Fame est installée</span><small>Plein écran, et utilisable hors ligne</small></span></div>`:lrow('download','#7b61ff','Installer Fame','Plein écran et accès hors ligne','install')}<div class="row"><span class="ri" style="background:#d9480f">${I('bell',18)}</span><span class="rt"><span>Notifications</span><small>${notifState()}</small></span><button class="sw" role="switch" aria-pressed="${!!S.set.notif}" aria-label="Notifications" data-act="notif"></button></div></div><p class="gf">Les notifications sont locales : elles s’affichent quand Fame tourne en arrière-plan. Sans serveur, Fame ne peut pas t’en envoyer quand elle est fermée.</p>`;
+
+function legalHTML(k){const d=LEGAL[k];return`<div class="legal"><h2>${esc(d.title)}</h2><p class="upd">Dernière mise à jour : ${esc(d.date)}</p>${d.s.map(([h,ps])=>`<h3>${esc(h)}</h3>${ps.map(p=>`<p>${esc(p)}</p>`).join('')}`).join('')}</div>`}
+function openLegal(k){const pg=openPage(()=>legalHTML(k),LEGAL[k].short,{static:1});if($('.onb'))pg.style.zIndex=95}
+
+let obI=0,obRe=false;
+const OB=[['spark','Bienvenue sur Fame ★','Des vidéos courtes et un fil qui t’explique tout. Pas de magie cachée.'],['info','Pourquoi cette vidéo ?','Sur chaque vidéo, un bouton te montre en pourcentage ce qui la place dans ton fil : tes goûts, tes abonnements, la popularité, la nouveauté.'],['shield','Tu gardes la main','Désactive l’algorithme, retire un centre d’intérêt, vois ce qui est enregistré, exporte tes données locales ou réinitialise tes préférences. Les contenus IA et sponsorisés sont toujours étiquetés.'],['check','Avant de commencer','Fame s’adresse aux personnes de 13 ans et plus. Les données de compte et les publications sont synchronisées en ligne ; les préférences locales restent sur ton appareil.']];
+function onboarding(re){
+ obRe=!!re;obI=0;setTop(null);$$('.onb').forEach(x=>x.remove());
+ const w=document.createElement('div');w.className='onb';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Présentation de Fame');app.append(w);obDraw()}
+function obDraw(){
+ const w=$('.onb');if(!w)return;const[ic,t,p]=OB[obI],last=obI===OB.length-1;
+ w.innerHTML=`<div class="onb-top">${last?'':'<button data-act="obskip">Passer</button>'}</div><div class="onb-c"><div class="onb-ic">${I(ic,44)}</div><h2>${esc(t)}</h2><p>${esc(p)}</p>${last&&!obRe?`<label class="ck"><input type="checkbox" id="okc"><span>J’ai 13 ans ou plus et j’accepte les <button data-act="opent">Conditions d’utilisation</button> et la <button data-act="openpriv">Politique de confidentialité</button>.</span></label>`:''}${last?`<p class="obl"><button data-act="openrules">Règles de la communauté</button></p>`:''}</div><div class="onb-b"><div class="dots" aria-hidden="true">${OB.map((_,i)=>`<i class="${i===obI?'on':''}"></i>`).join('')}</div><button class="btn full" data-act="${last?'obdone':'obnext'}">${last?(obRe?'Fermer':'Commencer'):'Suivant'}</button></div>`}
+
+/* ---------- gestion des clics ---------- */
+let commentSending=false;
+const A={
+ tab(el){if(el.dataset.close)closeSheet();const t=el.dataset.t;if(t==='home'&&tab==='home'){setHtab(htab);return}if(t==='inbox'){inboxTab=inboxTab||'act'}while(pages.length)back();setTab(t)},
+ htab(el){setHtab(el.dataset.k)},
+ tap(el,e){onTap(el,e)},
+ like(el){toggleLike(vidOf(el))},
+ save(el){toggleSave(vidOf(el))},
+ cmt(el){openComments(vidOf(el))},
+ share(el){openShare(vidOf(el))},
+ why(el){openWhy(vidOf(el))},
+ capx(el){el.classList.toggle('open')},
+ user(el){closeSheetsOnly();userPage(el.dataset.u)},
+ follow(el){toggleFollow(el.dataset.u)},
+ tag(el){closeSheetsOnly();while(pages.length)back();setTab('discover');const q=$('#q');q.value='#'+el.dataset.t;renderResults()},
+ mute(){S.set.snd=S.set.snd?0:1;save();$$('video').forEach(v=>{if(!v.closest('.thumb')&&!v.closest('.pbanner')&&!v.closest('.page:not(.vwp)'))v.muted=!S.set.snd});$$('[data-act=mute]').forEach(b=>{b.innerHTML=I(S.set.snd?'vol':'mute',20)});toast(S.set.snd?'Son activé':'Son coupé')},
+ back,closeSheet,
+ open(el){const l=grids[el.dataset.g];if(l)openViewer(l,+el.dataset.i)},
+ async sendCmt(){if(commentSending)return;const i=$('#cin'),t=i.value.trim(),v=ctxV(),btn=$('[data-act="sendCmt"]');if(!t||!v)return;if(v.cmOk===0){toast('Les commentaires sont désactivés.');return}commentSending=true;if(i)i.disabled=true;if(btn)btn.disabled=true;try{if(/^[0-9a-f-]{36}$/i.test(v.id)){const r=await fameSocial('comment',{postId:v.id,body:t});(S.cmts[v.id]=S.cmts[v.id]||[]).push({id:r.comment.id,u:'me',t:r.comment.body,l:0,ts:Date.now()})}else{(S.cmts[v.id]=S.cmts[v.id]||[]).push({id:'m'+Date.now(),u:'me',t,l:0,ts:Date.now()})}bump(v.tags,2);save();i.value='';refreshSheet();sync(v.id)}catch(e){toast(e.message)}finally{commentSending=false;if(i)i.disabled=false;if(btn)btn.disabled=false}},
+ delcm(el){const v=ctxV(),id=el.closest('[data-c]').dataset.c;S.cmts[v.id]=S.cmts[v.id].filter(c=>c.id!==id);save();refreshSheet();sync(v.id)},
+ likecm(el){const v=ctxV(),k=v.id+el.closest('[data-c]').dataset.c;if(S.cl[k])delete S.cl[k];else S.cl[k]=1;save();refreshSheet()},
+ copy(el){const l=el.dataset.l;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Lien copié')).catch(()=>{const t=document.createElement('textarea');t.value=l;app.append(t);t.select();try{document.execCommand('copy');toast('Lien copié')}catch(e){toast(l)}t.remove()});closeSheet()},
+ nativeShare(el){if(navigator.share)navigator.share({title:'Fame ★',url:el.dataset.l}).catch(()=>{});else toast('Le partage système n’est pas disponible ici. Copie le lien.')},
+ sendto(el){const v=ctxV(),id=el.dataset.u;S.dm[id]=S.dm[id]||[];S.dm[id].push({f:'me',t:`Regarde cette vidéo : ${v.cap}`,ts:Date.now()});save();closeSheet();toast(`Envoyée à ${U[id].n}`)},
+ save2(){const v=ctxV();closeSheet();toggleSave(v)},
+ why2(){const v=ctxV();closeSheet();openWhy(v)},
+ notint(){const v=ctxV();bump(v.tags.slice(0,2),-4);S.hid[v.id]=1;save();closeSheet();skipCur();toast(`D’accord, tu verras moins de ${v.tags.slice(0,2).map(t=>'#'+t).join(' et ')}.`)},
+ lessLike(){const v=ctxV();A.notint()},
+ report(){const v=ctxV();closeSheet();openReport(v)},
+ dorep(el){const v=ctxV();S.rep.push({t:v.title||v.cap.slice(0,30),r:+el.dataset.r,ts:Date.now(),id:v.id});S.hid[v.id]=1;save();closeSheet();skipCur();toast('Merci. La vidéo est masquée pour toi. Le signalement est enregistré dans Transparence › Modération.')},
+ logout(){confirmBox('Se déconnecter ?','Tu devras te reconnecter pour accéder à ton compte FAME.','Se déconnecter',async()=>{try{const r=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});if(!r.ok)throw new Error('logout');location.href='/auth.html'}catch(e){toast('Déconnexion impossible. Vérifie ta connexion puis réessaie.')}} ,1)},
+ openset(){closeSheetsOnly();openPage(hubHTML,'Transparence',{})},
+ openint(){closeSheetsOnly();openPage(intHTML,'Mes intérêts')},
+ opendata(){openPage(dataHTML,'Mes données')},
+ openrep(){openPage(repHTML,'Modération')},
+ creator(){openPage(creatorHTML,'Statistiques')},
+ tg(el){const k=el.dataset.k;S.set[k]=S.set[k]?0:1;save();repaint();if(k==='tick')topbar();if(['algo','ai','spons'].includes(k)){topbar();const h=$('#home');if(h.__cur||true)mountFeed(h,feedList(htab))}},
+ setlim(el){S.set.lim=+el.dataset.m;snooze=0;save();repaint()},
+ rmint(el){delete S.int[el.dataset.t];save();repaint()},
+ resetint(){confirmBox('Réinitialiser ?','Ton fil repartira de zéro et réapprendra tes goûts.','Réinitialiser',()=>{S.int={};S.hid={};save();repaint();toast('Centres d’intérêt réinitialisés')})},
+ exportdata(){const d={profil:S.me,videos_aimees:Object.keys(S.liked),videos_enregistrees:Object.keys(S.saved),abonnements:Object.keys(S.fol).map(k=>'@'+U[k].h),commentaires:S.cmts,centres_interet:S.int,signalements:S.rep,mes_videos:S.mine.map(m=>({id:m.id,description:m.cap,date:new Date(m.ts).toISOString()})),temps_ecran_secondes_aujourdhui:Math.round(S.wd.s),reglages:S.set};const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mes-donnees-fame.json';app.append(a);a.click();a.remove();toast('Export téléchargé')},
+ deldata(){confirmBox('Réinitialiser les données locales ?','Les préférences et données locales de cet appareil seront réinitialisées. Ton compte et les publications synchronisées sur F&T DATABASE ne seront pas supprimés.','Supprimer',async()=>{try{localStorage.removeItem(LS);indexedDB.deleteDatabase('fame')}catch(e){}S=def();location.reload()},1)},
+ editprof(){closeSheetsOnly();openPage(editHTML,'Modifier le profil',{static:1})},
+ pcol(el){$$('#ec button').forEach(b=>b.classList.toggle('on',b===el));S.me.c=el.dataset.c},
+ async saveprof(){const n=$('#en').value.trim(),h=$('#eh').value.trim().replace(/[^\w.]/g,'').toLowerCase();if(!n||!h){toast('Nom et identifiant requis.');return}if(!/^[a-z0-9_.]{3,24}$/.test(h)){toast('Identifiant : 3 à 24 caractères (lettres, chiffres, _ ou .).');return}const previous={...S.me};S.me.n=n;S.me.h=h;S.me.bio=$('#eb').value.trim();save();try{const r=await fetch('/api/profile',{method:'PUT',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({name:S.me.n,handle:S.me.h,bio:S.me.bio,color:S.me.c,avatar:S.me.av||''})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Synchronisation impossible.');const p=d.profile||{};S.me.n=p.display_name||S.me.n;S.me.h=p.handle||S.me.h;S.me.bio=p.bio||'';S.me.c=p.profile_color||S.me.c;S.me.av=p.avatar_data||'';save();back();renderProfile();toast('Profil enregistré sur F&T DATABASE.')}catch(e){S.me=previous;save();toast(e.message||'Impossible de synchroniser le profil. Réessaie.')}},
+ async deletePost(el,e){e.stopPropagation();const id=el.dataset.id;confirmBox('Supprimer cette vidéo ?','La vidéo, ses commentaires et ses mentions J’aime seront supprimés de FAME. Cette action est définitive.','Supprimer',async()=>{el.style.pointerEvents='none';try{const result=await fameSocial('delete_post',{postId:id});S.mine=S.mine.filter(v=>v.id!==id);{const ix=V0.findIndex(v=>v.id===id);if(ix>=0)V0.splice(ix,1);}delete S.cmts[id];delete S.liked[id];delete S.saved[id];save();renderProfile();toast(result.storageClean?'Vidéo supprimée et stockage libéré.':'Vidéo supprimée ; nettoyage du fichier distant à vérifier.')}catch(err){el.style.pointerEvents='';toast(err.message||'Suppression impossible.')}},1)},
+ ptab(el){profTab=el.dataset.k;renderProfile()},
+ inbtab(el){inboxTab=el.dataset.k;if(inboxTab==='act'){}renderInbox()},
+ async nf(el){const n=S.nf.find(x=>x.id===el.dataset.id);if(n){n.r=1;save();if(/^[0-9a-f-]{36}$/i.test(n.id))fameSocial('read_notification',{id:n.id}).catch(()=>{});tabbar();renderInbox()}},
+ newchat(){const ids=Object.keys(U).filter(id=>/^[0-9a-f-]{36}$/i.test(id));openSheet('Nouveau message',()=>ids.length?`<div class="list ulist" style="margin-top:4px">${ids.map(id=>`<button class="row" data-act="chat" data-u="${id}"><span class="pav" style="background:${U[id].c}">${esc(ini(U[id].n))}</span><span class="rt"><b>${esc(U[id].n)}</b><small>@${esc(U[id].h)}</small></span></button>`).join('')}</div>`:`<p style="padding:24px;text-align:center;color:var(--mu)">Les conversations apparaîtront ici lorsque d’autres membres auront rejoint FAME.</p>`,{tall:1})},
+ chat(el){closeSheetsOnly();openChat(el.dataset.u)},
+ create(){closeSheetsOnly();createStart()},
+ cmode(el){D.mode=el.dataset.m;el.dataset.m==='text'?textPage():recPage()},
+ pal(el){D.pal=el.dataset.p;$$('[data-act=pal]').forEach(b=>b.classList.toggle('on',b===el));pages[pages.length-1].__pv()},
+ shape(el){D.shape=el.dataset.s;$$('[data-act=shape]').forEach(b=>b.classList.toggle('on',b===el));pages[pages.length-1].__pv()},
+ next(){if(D.title.trim())detailsPage()},
+ dtg(el){const k=el.dataset.k;D[k]=D[k]?0:1;el.setAttribute('aria-pressed',!!D[k]);if(k==='sp')$('#spw').style.display=D.sp?'':'none'},
+ vis(el){D.vis=el.dataset.k;$$('[data-act=vis]').forEach(b=>b.classList.toggle('on',b===el))},
+ tickx(){S.set.tick=0;save();topbar();repaint()},
+ editbn(){openSheet('Bannière du profil',bnSheetHTML)},
+ pickbn(){pickFile('image/*,video/*',async f=>{try{if(/^image\//.test(f.type)){await setBn(await imgData(f,1200,400,.82,true),'img')}else if(/^video\//.test(f.type)){if(f.size>25*1024*1024){toast('Vidéo trop lourde (25 Mo maximum).');return}const d=await vidDur(f);if(!d||d>15.5){toast('La vidéo de bannière doit durer 15 secondes maximum.');return}await setBn(f,'vid')}else toast('Format non pris en charge.')}catch(e){toast('Impossible de lire ce fichier.')}})},
+ rmbn(){clearBn();save();refreshSheet();renderProfile()},
+ pickav(){pickFile('image/*',async f=>{try{S.me.av=await imgData(f,256,256,.85);save();refreshAv();renderProfile()}catch(e){toast('Impossible de lire cette image.')}})},
+ rmav(){S.me.av='';save();refreshAv();renderProfile()},
+ setbn(el){S.me.bn=el.dataset.p;clearBn();save();refreshSheet();renderProfile()},
+ install,
+ instx(){S.instOff=1;save();renderProfile()},
+ notif,
+ opent(){openLegal('terms')},
+ openpriv(){openLegal('privacy')},
+ openrules(){openLegal('rules')},
+ replayob(){closeSheetsOnly();onboarding(true)},
+ obnext(){obI=Math.min(OB.length-1,obI+1);obDraw()},
+ obskip(){obI=OB.length-1;obDraw()},
+ obdone(){const c=$('#okc');if(!obRe&&!(c&&c.checked)){toast('Coche la case pour continuer.');return}if(!obRe){S.ob=0;S.acc={t:Date.now(),v:VER};save();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}$$('.onb').forEach(x=>x.remove());setTop(tab==='home'?$('#home'):null);if(!obRe&&S.me.h==='moi')setTimeout(()=>{setTab('profile');A.editprof();toast('Choisis ton nom et ta photo de profil.')},350)},
+ publish
+};
+function closeSheetsOnly(){while(sheets.length)closeSheet()}
+function skipCur(){const r=top;if(!r)return;const c=r.__cur;if(c)r.scrollBy({top:r.clientHeight,behavior:'smooth'})}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){e.preventDefault();f(el,e)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sheets.length)closeSheet();else if(pages.length)back()}});
+document.addEventListener('visibilitychange',()=>{const c=top&&top.__cur;if(c&&c.vid){document.hidden?c.vid.pause():!c.paused&&c.vid.play().catch(()=>{})}});
+
+/* ---------- démarrage ---------- */
+async function init(){
+ app.innerHTML=`<div id="home" class="feed"></div><div class="top"></div><section class="ts" id="t-discover"></section><section class="ts" id="t-inbox"></section><section class="ts" id="t-profile"></section><nav class="tabbar" aria-label="Navigation"></nav><div class="splash" id="sp">${LOGO(76,44)}<p>Le fil qui t’explique tout.</p></div>`;
+ await fameLoadFeed();
+ try{const r=await fetch('/api/profile',{credentials:'same-origin'});if(r.ok){const d=await r.json(),p=d.profile||{};S.me.n=p.display_name||S.me.n;S.me.h=p.handle||S.me.h;S.me.bio=p.bio||S.me.bio;S.me.c=p.profile_color||S.me.c;S.me.av=p.avatar_data||'';save()}}catch(e){console.warn('FAME profile sync unavailable:',e.message)}
+ for(const m of S.mine){if(m.blob){const b=await idbGet(m.id);if(b)urls[m.id]=URL.createObjectURL(b);else m.blob=false}}
+ try{if(S.me.bnk){const b=await idbGet('bn:me');if(b)urls.bn=URL.createObjectURL(b);else S.me.bnk=''}}catch(e){}
+ topbar();tabbar();setTop($('#home'));mountFeed($('#home'),feedList(htab));
+ setTimeout(()=>$('#sp').classList.add('out'),600);
+ if(S.ob)onboarding();
+ new MutationObserver(()=>{}).disconnect();
+ setInterval(()=>{tabbar()},4000);
+ requestAnimationFrame(tick);
+ const m=location.hash.match(/#v=([\w]+)/);if(m&&byId(m[1]))openViewer([byId(m[1])],0)}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();defer=e;if(tab==='profile')renderProfile()});
+window.addEventListener('appinstalled',()=>{defer=null;S.instOff=1;save();toast('Fame est installée.');if(tab==='profile')renderProfile()});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{
+  r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)toast('Nouvelle version prête. Relance Fame pour la voir.')})})}).catch(()=>{}))}
+init();
+})();
+</script>
+</body>
+</html>

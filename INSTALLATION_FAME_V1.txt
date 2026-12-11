@@ -1,0 +1,10 @@
+FAME — NOTE HISTORIQUE
+======================
+Ce fichier décrit une ancienne version du projet. Il ne décrit plus la limite média actuelle.
+
+Pour l'installation et les formats vidéo actuels, suivre exclusivement :
+INSTALLATION_FAME_COMPLETE.txt
+
+Version actuelle : FAME 1.1.1
+Vidéos : MP4, WebM, MOV, M4V, jusqu'à 100 Mo via Vercel Blob.
+Base de données : F&T DATABASE.
