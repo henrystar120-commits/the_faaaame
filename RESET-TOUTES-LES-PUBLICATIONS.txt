@@ -1,0 +1,9 @@
+RESET TOTAL DES PUBLICATIONS FAME
+
+Ce script supprime définitivement toutes les lignes de fame_posts. Les likes, commentaires et notifications liés sont supprimés par les contraintes ON DELETE CASCADE. Les comptes et profils sont conservés. Il sauvegarde d’abord les métadonnées des publications dans un fichier JSON local, puis supprime les fichiers du préfixe fame/ dans Vercel Blob.
+
+Prérequis : DATABASE_URL et BLOB_READ_WRITE_TOKEN définis dans l’environnement local, dépendances installées.
+Commande : node scripts/reset-all-publications.js
+Confirmation requise : taper exactement SUPPRIMER TOUTES LES PUBLICATIONS FAME.
+
+Important : ce script n’est pas exécuté automatiquement au déploiement. Ne le lance qu’une seule fois, après avoir vérifié que DATABASE_URL pointe vers la base FAME de production. Les fichiers vidéo sont supprimés du stockage ; la sauvegarde JSON ne contient que les métadonnées et liens, pas les vidéos elles-mêmes.

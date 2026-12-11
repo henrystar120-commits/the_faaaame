@@ -409,7 +409,7 @@ function railHTML(v){
 function itemHTML(v){
  const u=user(v.u);
  const chips=[v.ai?`<span class="chip ai">${I('spark',14)}Généré ou retouché par IA</span>`:'',v.sp?`<span class="chip sp">Sponsorisé · ${esc(v.sp)}</span>`:'',v.source?`<span class="chip src">${I('shield',14)}${esc(v.source)}</span>`:''].join('');
- return`<section class="item" data-vid="${v.id}"><div class="media">${v.src?`<video src="${v.src}" loop playsinline preload="auto"></video>`:sceneHTML(v)}</div><div class="shade"></div><div class="tap" data-act="tap"></div><div class="pauseic">${I('play',34)}</div>
+ return`<section class="item" data-vid="${v.id}"><div class="media">${v.src?`<video src="${v.src}" loop playsinline controls preload="metadata" crossorigin="anonymous"></video>`:sceneHTML(v)}</div><div class="shade"></div><div class="tap" data-act="tap"></div><div class="pauseic">${I('play',34)}</div>
  <div class="info"><div class="chips">${chips}</div><div class="uname"><button data-act="user" data-u="${v.u}">@${esc(u.h)}</button>${u.v?`<span class="ver">${I('check',11)}</span>`:''}</div>
  <div class="cap" data-act="capx">${capHTML(v.cap||'')}</div><div class="snd">${I('music',15)}<span>Son original · @${esc(u.h)}</span></div>
  <button class="why" data-act="why">${I('info',17)}Pourquoi cette vidéo ?</button></div>
@@ -417,7 +417,7 @@ function itemHTML(v){
 const sync=id=>{const v=byId(id);if(!v)return;$$(`.item[data-vid="${id}"] .rail`).forEach(r=>r.innerHTML=railHTML(v))};
 const vidOf=el=>byId(el.closest('[data-vid]').dataset.vid);
 function thumbHTML(v,i,g){
- return`<button class="thumb" data-act="open" data-g="${g}" data-i="${i}" aria-label="${esc(v.title||v.cap)}">${v.src?`<video src="${v.src}#t=0.2" muted preload="metadata" playsinline></video>`:sceneHTML(v)}${v.ai?`<span class="tb">IA</span>`:v.sp?`<span class="tb sp">PUB</span>`:''}<span class="meta">${I('heart',13)}${fmt(likes(v))}</span></button>`}
+ return`<button class="thumb" data-act="open" data-g="${g}" data-i="${i}" aria-label="${esc(v.title||v.cap)}">${v.src?`<video src="${v.src}#t=0.2" muted preload="metadata" playsinline controls></video>`:sceneHTML(v)}${v.ai?`<span class="tb">IA</span>`:v.sp?`<span class="tb sp">PUB</span>`:''}<span class="meta">${I('heart',13)}${fmt(likes(v))}</span></button>`}
 const grids={};
 const gridHTML=(g,l)=>{grids[g]=l;return l.length?`<div class="grid">${l.map((v,i)=>{const own=g==='pfmev'&&/^[0-9a-f-]{36}$/i.test(v.id);return `<div class="thumb-wrap">${thumbHTML(v,i,g)}${own?`<span class="thumb-delete" role="button" tabindex="0" aria-label="Supprimer cette vidéo" data-act="deletePost" data-id="${v.id}">${I('trash',16)}</span>`:''}</div>`}).join('')}</div>`:`<p style="text-align:center;color:var(--mu);padding:30px 20px">Rien à afficher ici pour l’instant.</p>`};
 
@@ -694,11 +694,12 @@ async function publish(){
    showStatus('Préparation de l’envoi…');showProgress(0,true);
    if(D.mediaUrl){mediaUrl=D.mediaUrl;showProgress(100);}
    else{
-    const {upload}=await import('https://esm.sh/@vercel/blob@2.0.0/client?bundle');
+    const {upload}=await import('https://esm.sh/@vercel/blob@2.9.0/client?bundle');
     const ext=({'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','video/x-m4v':'m4v'})[mediaType];
     const nonce=(crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`);
     const blob=await upload(`fame/${FAME_UID}/${nonce}.${ext}`,D.blob,{
      access:'public',handleUploadUrl:'/api/media/upload',multipart:true,contentType:mediaType,
+     headers:{'x-fame-upload':'1'},
      onUploadProgress:event=>{
       const pct=Number(event.percentage)||0;
       showProgress(pct);

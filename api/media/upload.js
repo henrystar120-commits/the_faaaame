@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
     const response = await handleUpload({
       body,
       request: req,
-      onBeforeGenerateToken: async (pathname) => {
+      onBeforeGenerateToken: async (pathname, clientPayload, multipart) => {
         const user = await auth(req);
         if (!user) throw new Error('Connecte-toi pour envoyer une vidéo.');
         const cleanPath=String(pathname||'');
@@ -29,6 +29,7 @@ module.exports = async (req, res) => {
           allowedContentTypes: ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v'],
           maximumSizeInBytes: 100 * 1024 * 1024,
           addRandomSuffix: true,
+          callbackUrl: `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || 'fame-gold.vercel.app'}/api/media/upload`,
           tokenPayload: JSON.stringify({ userId: user.id })
         };
       },
@@ -41,9 +42,11 @@ module.exports = async (req, res) => {
     });
     return send(res, 200, response);
   } catch (e) {
-    console.error('FAME media upload:', e.message);
-    return send(res, 400, { error: e.message || 'Envoi vidéo impossible.' });
+    console.error('FAME media upload:', e && (e.stack || e.message) || e);
+    const message = e && e.message ? e.message : 'Envoi vidéo impossible.';
+    const status = /connexion|session/i.test(message) ? 401 : (/BLOB_READ_WRITE_TOKEN|stockage.*configur/i.test(message) ? 503 : 400);
+    return send(res, status, { error: message, stage: 'client-token' });
   }
 };
 
-module.exports.config = { api: { bodyParser: { sizeLimit: '1mb' } } };
+// Keep Vercel's default JSON body parser enabled: handleUpload needs req.body.
