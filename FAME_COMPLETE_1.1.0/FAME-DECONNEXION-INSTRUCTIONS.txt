@@ -1,0 +1,8 @@
+FAME — correctif de déconnexion
+
+Remplace le fichier index.html dans Fame-PWA par celui du dossier FAME-AUTH-DEPLOY/Fame-PWA du ZIP.
+L’API api/auth/logout.js existante est conservée et utilisée.
+Ne remplace pas .env.local et ne publie jamais ce fichier.
+Puis déploie avec : npx.cmd vercel@latest --prod
+
+Le bouton apparaît dans Profil > réglages (engrenage) > Transparence > Compte > Se déconnecter.

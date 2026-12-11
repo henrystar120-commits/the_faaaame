@@ -1,0 +1,10 @@
+FAME — PAGE D’AUTHENTIFICATION INTÉGRÉE
+
+La racine du site (/) affiche désormais auth.html. Après une authentification API réussie, l’utilisateur est redirigé vers /app (index.html). Le PWA démarre sur la porte d’entrée d’authentification.
+
+IMPORTANT : l’interface est raccordée à ces routes serveur :
+- POST /api/auth/login
+- POST /api/auth/register
+- POST /api/auth/forgot-password
+
+Ces routes ne sont pas présentes dans le paquet statique actuel. Tant qu’un backend sécurisé n’est pas déployé, les connexions/inscriptions affichent un message explicite et ne simulent plus de succès. Ne pas utiliser de stockage local du mot de passe.

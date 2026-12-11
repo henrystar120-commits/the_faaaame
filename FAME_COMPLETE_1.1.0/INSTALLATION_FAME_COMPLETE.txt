@@ -1,0 +1,36 @@
+FAME — VERSION COMPLETE 1.1.0
+
+CONTENU
+- Projet FAME complet : interface, authentification, API F&T DATABASE et PWA.
+- Vidéos jusqu’à 100 Mo via Vercel Blob (le fichier vidéo ne transite pas dans la fonction API).
+- Suppression d’une vidéo depuis Profil > Mes vidéos : suppression de la ligne en base et tentative de suppression du fichier Blob.
+- Anti-double-publication : identifiant de requête unique + contrainte PostgreSQL ; un double-clic / une relance de requête ne crée pas deux posts.
+- Anti-spam serveur : limites par minute sur publications, commentaires et messages ; bouton Envoyer verrouillé pendant l’envoi.
+- PWA installable et responsive mobile/tablette/ordinateur ; cache hors-ligne des fichiers statiques, jamais des réponses API privées.
+
+AVANT DEPLOIEMENT
+1. Conserver les variables existantes de F&T DATABASE / F&T ID dans le projet Vercel. Ne pas remplacer .env.local par un fichier public.
+2. Dans Vercel > Storage, créer ou connecter un Blob Store au projet fame-gold. Vercel doit ajouter BLOB_READ_WRITE_TOKEN aux environnements Production et Preview utilisés.
+3. Vérifier que DATABASE_URL, SESSION_SECRET et les autres variables déjà utilisées par l’authentification sont toujours présentes.
+4. Installer les dépendances : npm.cmd install
+5. Déployer : npx.cmd vercel --prod
+
+GITHUB
+- Le ZIP ne contient volontairement aucun .env.local, jeton, dossier .vercel, node_modules ou .git.
+- Décompresser le contenu dans le dépôt GitHub FAME, à la racine du projet.
+- Ne jamais publier DATABASE_URL, SESSION_SECRET, BLOB_READ_WRITE_TOKEN ou VERCEL_OIDC_TOKEN dans GitHub.
+- Ajouter les variables secrètes dans Settings > Environment Variables de Vercel.
+
+BASE DE DONNEES
+L’API ajoute automatiquement les colonnes/index/table nécessaires au démarrage (client_request_id et fame_action_limits). Aucune réinitialisation de données n’est effectuée.
+
+STOCKAGE
+Les métadonnées, profils, publications et messages restent dans PostgreSQL F&T DATABASE. Les octets des vidéos sont hébergés sur Vercel Blob. La suppression d’une vidéo efface aussi le Blob quand le jeton est disponible.
+
+PWA
+Sur PC : Chrome/Edge > menu du navigateur > Installer FAME.
+Sur Android : menu du navigateur > Installer l’application / Ajouter à l’écran d’accueil.
+Sur iPhone/iPad : Safari > Partager > Sur l’écran d’accueil.
+
+NOTE
+Le ZIP est préparé et contrôlé localement ; il n’est pas encore déployé sur fame-gold.vercel.app. Le stockage vidéo 100 Mo ne sera actif qu’après connexion du Blob Store et déploiement.

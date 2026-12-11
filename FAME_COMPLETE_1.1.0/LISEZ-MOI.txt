@@ -1,0 +1,7 @@
+FAME - Correctif de déconnexion V3
+
+Copiez ce fichier index.html directement dans le dossier Fame-PWA en remplaçant l'ancien.
+Le fichier est à la racine du ZIP pour éviter un dossier imbriqué.
+Puis déployez avec : npx.cmd vercel@latest --prod
+
+Le bouton Déconnexion apparaît directement en haut de l'onglet Profil.
