@@ -1,14 +1,14 @@
 {
-  "name": "FAME — Vidéos & communauté",
-  "short_name": "FAME",
-  "description": "FAME : partage tes vidéos, découvre des créateurs et échange avec ta communauté.",
+  "name": "Fame ★",
+  "short_name": "Fame",
+  "description": "Le fil qui t’explique tout : vidéos courtes, algorithme transparent.",
   "lang": "fr",
   "dir": "ltr",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#0c0a18",
   "theme_color": "#0c0a18",
   "categories": [
@@ -34,6 +34,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "prefer_related_applications": false
+  ]
 }

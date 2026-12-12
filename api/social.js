@@ -1,80 +1,20 @@
 const db = require('./_lib/db');
 const { send, readCookie, tokenHash } = require('./_lib/http');
-const { del: deleteBlob } = require('@vercel/blob');
-
-let schemaPromise;
-async function ensureSchema() {
-  if (!schemaPromise) schemaPromise = db.query(`
-    CREATE TABLE IF NOT EXISTS fame_posts (
-      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-      author_id uuid NOT NULL REFERENCES fame_users(id) ON DELETE CASCADE,
-      caption text NOT NULL DEFAULT '' CHECK (char_length(caption) <= 2200),
-      title text NOT NULL DEFAULT '',
-      media_data text,
-      media_type text,
-      visibility text NOT NULL DEFAULT 'all' CHECK (visibility IN ('all','followers','me')),
-      comments_on boolean NOT NULL DEFAULT true,
-      created_at timestamptz NOT NULL DEFAULT now()
-    );
-    ALTER TABLE fame_posts ADD COLUMN IF NOT EXISTS client_request_id text;
-    CREATE UNIQUE INDEX IF NOT EXISTS fame_posts_idempotency_idx ON fame_posts(author_id,client_request_id) WHERE client_request_id IS NOT NULL;
-    CREATE TABLE IF NOT EXISTS fame_action_limits (
-      user_id uuid NOT NULL REFERENCES fame_users(id) ON DELETE CASCADE,
-      action text NOT NULL,
-      window_start timestamptz NOT NULL,
-      count integer NOT NULL DEFAULT 0,
-      PRIMARY KEY(user_id,action,window_start)
-    );
-    CREATE INDEX IF NOT EXISTS fame_action_limits_window_idx ON fame_action_limits(window_start);
-    CREATE INDEX IF NOT EXISTS fame_posts_created_idx ON fame_posts(created_at DESC);
-    CREATE INDEX IF NOT EXISTS fame_posts_author_idx ON fame_posts(author_id, created_at DESC);
-    CREATE TABLE IF NOT EXISTS fame_post_likes (
-      user_id uuid NOT NULL REFERENCES fame_users(id) ON DELETE CASCADE,
-      post_id uuid NOT NULL REFERENCES fame_posts(id) ON DELETE CASCADE,
-      created_at timestamptz NOT NULL DEFAULT now(),
-      PRIMARY KEY(user_id, post_id)
-    );
-    CREATE TABLE IF NOT EXISTS fame_post_comments (
-      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-      post_id uuid NOT NULL REFERENCES fame_posts(id) ON DELETE CASCADE,
-      author_id uuid NOT NULL REFERENCES fame_users(id) ON DELETE CASCADE,
-      body text NOT NULL CHECK(char_length(body) BETWEEN 1 AND 300),
-      created_at timestamptz NOT NULL DEFAULT now()
-    );
-    CREATE INDEX IF NOT EXISTS fame_comments_post_idx ON fame_post_comments(post_id, created_at DESC);
-    CREATE TABLE IF NOT EXISTS fame_follows (
-      follower_id uuid NOT NULL REFERENCES fame_users(id) ON DELETE CASCADE,
-      followee_id uuid NOT NULL REFERENCES fame_users(id) ON DELETE CASCADE,
-      created_at timestamptz NOT NULL DEFAULT now(),
-      PRIMARY KEY(follower_id, followee_id),
-      CHECK(follower_id <> followee_id)
-    );
-    CREATE INDEX IF NOT EXISTS fame_follows_followee_idx ON fame_follows(followee_id);
-    CREATE TABLE IF NOT EXISTS fame_notifications (
-      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-      user_id uuid NOT NULL REFERENCES fame_users(id) ON DELETE CASCADE,
-      actor_id uuid REFERENCES fame_users(id) ON DELETE SET NULL,
-      kind text NOT NULL CHECK(kind IN ('like','comment','follow','message','system')),
-      post_id uuid REFERENCES fame_posts(id) ON DELETE CASCADE,
-      message text NOT NULL DEFAULT '',
-      read_at timestamptz,
-      created_at timestamptz NOT NULL DEFAULT now()
-    );
-    CREATE INDEX IF NOT EXISTS fame_notifications_user_idx ON fame_notifications(user_id, created_at DESC);
-    CREATE TABLE IF NOT EXISTS fame_messages (
-      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-      sender_id uuid NOT NULL REFERENCES fame_users(id) ON DELETE CASCADE,
-      recipient_id uuid NOT NULL REFERENCES fame_users(id) ON DELETE CASCADE,
-      body text NOT NULL CHECK(char_length(body) BETWEEN 1 AND 500),
-      read_at timestamptz,
-      created_at timestamptz NOT NULL DEFAULT now(),
-      CHECK(sender_id <> recipient_id)
-    );
-    CREATE INDEX IF NOT EXISTS fame_messages_pair_idx ON fame_messages(sender_id, recipient_id, created_at DESC);
-    CREATE INDEX IF NOT EXISTS fame_messages_recipient_idx ON fame_messages(recipient_id, created_at DESC);
-  `).catch(e => { schemaPromise = null; throw e; });
-  return schemaPromise;
+const { ensureSchema } = require('./_lib/schema');
+const { loadEntitlements } = require('./_lib/entitlements');
+const boosts = require('./_lib/boosts');
+const s3 = require('./_lib/s3');
+const VERIFIED = a => `EXISTS(SELECT 1 FROM fame_certifications cc WHERE cc.user_id=${a} AND cc.status='active' AND cc.active_until>now())`;
+const BADGE = a => `(SELECT s.plan_code FROM fame_subscriptions s WHERE s.user_id=${a} AND s.status='active' AND s.current_period_end>now())`;
+/** Ajoute l'URL de lecture du stockage objet et les champs de transparence. */
+function shape(p) {
+  const out = { ...p };
+  out.media_url = p.media_key ? s3.readUrl(p.media_key) : null;
+  out.poster_url = p.poster_key ? s3.readUrl(p.poster_key) : null;
+  delete out.media_key; delete out.poster_key;
+  return out;
 }
+
 async function auth(req) {
   const token = readCookie(req, 'fame_session');
   if (!token) return null;
@@ -85,16 +25,6 @@ async function auth(req) {
   return r.rows[0] || null;
 }
 const uuid = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||''));
-async function allowAction(userId, action, maxPerMinute) {
-  const r = await db.query(`INSERT INTO fame_action_limits(user_id,action,window_start,count)
-    VALUES($1,$2,date_trunc('minute',now()),1)
-    ON CONFLICT(user_id,action,window_start) DO UPDATE
-      SET count=fame_action_limits.count+1
-      WHERE fame_action_limits.count < $3
-    RETURNING count`, [userId, action, maxPerMinute]);
-  return r.rowCount > 0;
-}
-
 module.exports = async (req,res) => {
   if (!['GET','POST','PATCH'].includes(req.method)) return send(res,405,{error:'Méthode non autorisée.'});
   try {
@@ -105,17 +35,24 @@ module.exports = async (req,res) => {
       const type = String(req.query?.type || 'feed');
       if (type === 'feed') {
         const r = await db.query(`
-          SELECT p.id,p.author_id,p.caption,p.title,p.media_data,p.media_type,p.visibility,p.comments_on,p.created_at,
-            u.handle,u.display_name,u.profile_color,u.avatar_data,
+          SELECT p.id,p.author_id,p.caption,p.title,p.media_data,p.media_type,p.media_key,p.poster_key,p.duration_s,p.is_ai,p.sponsor_name,p.source_note,
+            p.visibility,p.comments_on,p.created_at,
+            u.handle,u.display_name,u.profile_color,u.avatar_data,${VERIFIED('p.author_id')} AS verified,${BADGE('p.author_id')} AS plan,
             (SELECT count(*)::int FROM fame_post_likes l WHERE l.post_id=p.id) AS likes,
             EXISTS(SELECT 1 FROM fame_post_likes l WHERE l.post_id=p.id AND l.user_id=$1) AS liked,
             (SELECT count(*)::int FROM fame_post_comments c WHERE c.post_id=p.id) AS comments,
             EXISTS(SELECT 1 FROM fame_follows f WHERE f.follower_id=$1 AND f.followee_id=p.author_id) AS following
           FROM fame_posts p JOIN fame_users u ON u.id=p.author_id
-          WHERE p.visibility='all' OR p.author_id=$1 OR (p.visibility='followers' AND EXISTS(
-            SELECT 1 FROM fame_follows f WHERE f.follower_id=$1 AND f.followee_id=p.author_id))
+          WHERE (p.status='active' OR p.author_id=$1) AND (p.visibility='all' OR p.author_id=$1 OR (p.visibility='followers' AND EXISTS(
+            SELECT 1 FROM fame_follows f WHERE f.follower_id=$1 AND f.followee_id=p.author_id)))
           ORDER BY p.created_at DESC LIMIT 100`,[me.id]);
-        return send(res,200,{ok:true,posts:r.rows});
+        let posts=r.rows.map(shape);
+        try{
+          const b=await boosts.pickForViewer(db,me.id,2);
+          const ids=new Set(b.map(x=>x.id));posts=posts.filter(x=>!ids.has(x.id));
+          b.forEach((x,i)=>{const at=Math.min(posts.length,2+i*6);posts.splice(at,0,{...shape(x),boosted:true});});
+        }catch(e){console.error('FAME boosts:',e.message);}
+        return send(res,200,{ok:true,posts});
       }
       if (type === 'notifications') {
         const r=await db.query(`SELECT n.id,n.kind,n.message,n.read_at,n.created_at,u.handle,u.display_name
@@ -151,57 +88,59 @@ module.exports = async (req,res) => {
           WHERE c.post_id=$1 ORDER BY c.created_at ASC LIMIT 200`,[post]);
         return send(res,200,{ok:true,comments:r.rows});
       }
+      if (type === 'users') {
+        const qq=String(req.query?.q||'').trim().toLowerCase().replace(/[%_]/g,'').slice(0,30);
+        if(qq.length<2) return send(res,200,{ok:true,users:[]});
+        const r=await db.query(`SELECT u.id,u.handle,u.display_name,u.profile_color,u.avatar_data,${VERIFIED('u.id')} AS verified,
+            (SELECT count(*)::int FROM fame_follows f WHERE f.followee_id=u.id) AS followers,
+            EXISTS(SELECT 1 FROM fame_follows f WHERE f.follower_id=$1 AND f.followee_id=u.id) AS following
+          FROM fame_users u WHERE u.status='active' AND u.deleted_at IS NULL AND (lower(u.handle::text) LIKE $2 OR lower(u.display_name) LIKE $2)
+          ORDER BY followers DESC LIMIT 20`,[me.id,qq+'%']);
+        return send(res,200,{ok:true,users:r.rows});
+      }
       return send(res,400,{error:'Type de lecture inconnu.'});
     }
     const b=req.body||{}, action=String(b.action||'');
     if(action==='publish'){
       const caption=String(b.caption||'').trim(), title=String(b.title||'').trim();
       const visibility=['all','followers','me'].includes(b.visibility)?b.visibility:'all';
-      const commentsOn=b.commentsOn!==false;
       const media=typeof b.mediaData==='string'?b.mediaData:'';
-      const mediaUrl=typeof b.mediaUrl==='string'?b.mediaUrl.trim():'';
       const mediaType=String(b.mediaType||'');
-      const requestId=String(b.requestId||'');
-      if(!uuid(requestId)) return send(res,400,{error:'Identifiant de publication invalide. Réessaie depuis le bouton Publier.'});
-      // A retry with the same request ID returns the original post, never creates a duplicate.
-      const prior=await db.query(`SELECT id,author_id,caption,title,media_data,media_type,visibility,created_at
-        FROM fame_posts WHERE author_id=$1 AND client_request_id=$2 LIMIT 1`,[me.id,requestId]);
-      if(prior.rowCount) return send(res,200,{ok:true,post:prior.rows[0],duplicate:true});
-      if(!caption && !media && !mediaUrl) return send(res,400,{error:'Ajoute un texte ou un média.'});
+      const mediaKey=b.mediaKey?String(b.mediaKey):null, posterKey=b.posterKey?String(b.posterKey):null;
+      const duration=Math.round(Number(b.durationS))||null;
+      const isAi=b.isAi===true, sponsor=b.sponsorName?String(b.sponsorName).trim().slice(0,40):null, source=b.sourceNote?String(b.sourceNote).trim().slice(0,80):null;
+      if(!caption && !media && !mediaKey) return send(res,400,{error:'Ajoute un texte ou un média.'});
       if(caption.length>2200||title.length>120) return send(res,400,{error:'Publication trop longue.'});
-      if(media.length>3000000) return send(res,413,{error:'Média trop volumineux.'});
-      if(media && !/^data:(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime));base64,/.test(media)) return send(res,400,{error:'Format média non pris en charge.'});
-      if(mediaUrl){let u;try{u=new URL(mediaUrl)}catch(_){return send(res,400,{error:'Adresse vidéo invalide.'})}
-        if(u.protocol!=='https:'||!(u.hostname.endsWith('.blob.vercel-storage.com')||u.hostname==='blob.vercel-storage.com')||!['video/mp4','video/webm','video/quicktime','video/x-m4v'].includes(mediaType.split(';')[0].toLowerCase())) return send(res,400,{error:'Vidéo distante non autorisée ou format non pris en charge.'});
+      if(media.length>3000000) return send(res,413,{error:'Média trop volumineux (limite 2,2 Mo environ).'});
+      if(media && !/^data:(image\/(jpeg|png|webp|gif)|video\/mp4);base64,/.test(media)) return send(res,400,{error:'Format média non pris en charge.'});
+      const {ent}=await loadEntitlements(db,me.id);
+      if(duration && duration>ent.max_video_seconds) return send(res,403,{error:`Durée maximale avec ta formule : ${ent.max_video_seconds} s.`,upgrade:true});
+      const today=await db.query(`SELECT count(*)::int n FROM fame_posts WHERE author_id=$1 AND created_at>now()-interval '24 hours'`,[me.id]);
+      if(today.rows[0].n>=ent.posts_per_day) return send(res,429,{error:`Limite de ${ent.posts_per_day} publications par 24 h atteinte.`,upgrade:true});
+      for(const [k,kind] of [[mediaKey,'video'],[posterKey,'poster']]){
+        if(!k) continue;
+        const m=await db.query(`SELECT 1 FROM fame_media WHERE storage_key=$1 AND owner_id=$2 AND kind=$3 AND status='ready'`,[k,me.id,kind]);
+        if(!m.rowCount) return send(res,400,{error:'Fichier média introuvable ou non confirmé.'});
       }
-      if(!await allowAction(me.id,'publish',2)) return send(res,429,{error:'Tu as déjà publié récemment. Attends un instant avant de republier.'});
-      const r=await db.query(`INSERT INTO fame_posts(author_id,caption,title,media_data,media_type,visibility,comments_on,client_request_id)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8)
-        ON CONFLICT(author_id,client_request_id) WHERE client_request_id IS NOT NULL DO NOTHING
-        RETURNING id,author_id,caption,title,media_data,media_type,visibility,created_at`,
-        [me.id,caption,title,mediaUrl||media||null,mediaType||null,visibility,commentsOn,requestId]);
-      if(r.rowCount) return send(res,201,{ok:true,post:r.rows[0]});
-      const same=await db.query(`SELECT id,author_id,caption,title,media_data,media_type,visibility,created_at FROM fame_posts WHERE author_id=$1 AND client_request_id=$2`,[me.id,requestId]);
-      return send(res,200,{ok:true,post:same.rows[0],duplicate:true});
+      const r=await db.query(`INSERT INTO fame_posts(author_id,caption,title,media_data,media_type,visibility,media_key,poster_key,duration_s,is_ai,sponsor_name,source_note)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id,author_id,caption,title,media_data,media_type,media_key,poster_key,duration_s,is_ai,sponsor_name,source_note,visibility,created_at`,
+        [me.id,caption,title,media||null,mediaType||(mediaKey?'video/mp4':null),visibility,mediaKey,posterKey,duration,isAi,sponsor,source]);
+      return send(res,201,{ok:true,post:shape(r.rows[0])});
     }
     if(action==='delete_post'){
       if(!uuid(b.postId)) return send(res,400,{error:'Publication invalide.'});
-      const found=await db.query('SELECT media_data FROM fame_posts WHERE id=$1 AND author_id=$2',[b.postId,me.id]);
-      if(!found.rowCount) return send(res,404,{error:'Vidéo introuvable ou tu ne peux pas la supprimer.'});
-      const mediaUrl=String(found.rows[0].media_data||'');
-      // Do not remove the database record if the remote file could not be deleted:
-      // the user can retry and the video remains reachable until cleanup succeeds.
-      if(mediaUrl.startsWith('https://')){
-        let parsed;
-        try{parsed=new URL(mediaUrl)}catch(_){return send(res,409,{error:'Adresse du fichier vidéo invalide. La publication est conservée.'})}
-        if(parsed.hostname.endsWith('.blob.vercel-storage.com')||parsed.hostname==='blob.vercel-storage.com'){
-          if(!process.env.BLOB_READ_WRITE_TOKEN)return send(res,503,{error:'Le stockage vidéo est temporairement indisponible. La publication est conservée ; réessaie plus tard.'});
-          try{await deleteBlob(mediaUrl,{token:process.env.BLOB_READ_WRITE_TOKEN});}
-          catch(err){console.error('FAME blob cleanup:',err.message);return send(res,502,{error:'Impossible de supprimer le fichier du stockage. La publication est conservée ; réessaie.'})}
-        }
-      }
-      await db.query('DELETE FROM fame_posts WHERE id=$1 AND author_id=$2',[b.postId,me.id]);
-      return send(res,200,{ok:true,deleted:true,storageClean:true});
+      const r=await db.query('DELETE FROM fame_posts WHERE id=$1 AND author_id=$2 RETURNING media_key,poster_key',[b.postId,me.id]);
+      if(!r.rowCount) return send(res,404,{error:'Publication introuvable.'});
+      for(const k of [r.rows[0].media_key,r.rows[0].poster_key]) if(k){await db.query(`UPDATE fame_media SET status='deleted' WHERE storage_key=$1`,[k]);s3.remove(k).catch(()=>{});}
+      return send(res,200,{ok:true});
+    }
+    if(action==='report'){
+      const type=['post','comment','user'].includes(b.targetType)?b.targetType:null;
+      if(!type||!uuid(b.targetId)) return send(res,400,{error:'Signalement invalide.'});
+      const reason=Math.max(0,Math.min(20,Math.floor(Number(b.reason))||0));
+      const dup=await db.query(`SELECT 1 FROM fame_reports WHERE reporter_id=$1 AND target_type=$2 AND target_id=$3 AND status='open'`,[me.id,type,b.targetId]);
+      if(!dup.rowCount) await db.query(`INSERT INTO fame_reports(reporter_id,target_type,target_id,reason_code,details) VALUES($1,$2,$3,$4,$5)`,[me.id,type,b.targetId,reason,String(b.details||'').slice(0,300)||null]);
+      return send(res,200,{ok:true});
     }
     if(action==='like'){
       if(!uuid(b.postId)) return send(res,400,{error:'Publication invalide.'});
@@ -219,7 +158,6 @@ module.exports = async (req,res) => {
       const p=await db.query('SELECT author_id,comments_on FROM fame_posts WHERE id=$1',[b.postId]);
       if(!p.rowCount) return send(res,404,{error:'Publication introuvable.'});
       if(!p.rows[0].comments_on) return send(res,403,{error:'Les commentaires sont désactivés.'});
-      if(!await allowAction(me.id,'comment',10)) return send(res,429,{error:'Tu commentes trop vite. Attends un peu.'});
       const r=await db.query(`INSERT INTO fame_post_comments(post_id,author_id,body) VALUES($1,$2,$3)
         RETURNING id,body,created_at,author_id`,[b.postId,me.id,body]);
       if(p.rows[0].author_id!==me.id) await db.query(`INSERT INTO fame_notifications(user_id,actor_id,kind,post_id,message) VALUES($1,$2,'comment',$3,$4)`,[p.rows[0].author_id,me.id,b.postId,me.display_name+' a commenté ta publication.']);
@@ -239,7 +177,6 @@ module.exports = async (req,res) => {
       if(!body||body.length>500) return send(res,400,{error:'Message invalide (500 caractères maximum).'});
       const exists=await db.query(`SELECT id FROM fame_users WHERE id=$1 AND status='active' AND deleted_at IS NULL`,[b.userId]);
       if(!exists.rowCount) return send(res,404,{error:'Compte introuvable.'});
-      if(!await allowAction(me.id,'message',12)) return send(res,429,{error:'Tu envoies trop de messages. Fais une petite pause.'});
       const r=await db.query(`INSERT INTO fame_messages(sender_id,recipient_id,body) VALUES($1,$2,$3)
         RETURNING id,sender_id,recipient_id,body,created_at`,[me.id,b.userId,body]);
       await db.query(`INSERT INTO fame_notifications(user_id,actor_id,kind,message) VALUES($1,$2,'message',$3)`,[b.userId,me.id,'Nouveau message de '+me.display_name+'.']);

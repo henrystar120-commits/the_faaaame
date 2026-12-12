@@ -1,9 +1,11 @@
 const db = require('../_lib/db');
 const bcrypt = require('bcryptjs');
+const {ensureSchema}=require('../_lib/schema');
 const {send,newToken,tokenHash,setSessionCookie,validEmail}=require('../_lib/http');
 module.exports = async (req,res) => {
   if(req.method!=='POST') return send(res,405,{error:'Méthode non autorisée.'});
   try {
+    await ensureSchema();
     const {email,password,username,ageConfirmed,termsVersion='1.0'}=req.body||{};
     const e=String(email||'').trim().toLowerCase(), u=String(username||'').trim().toLowerCase();
     if(!validEmail(e)) return send(res,400,{error:'Adresse e-mail invalide.'});

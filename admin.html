@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Administration · Fame ★</title>
+<style>
+:root{--bg:#0c0a18;--s1:#181530;--s2:#221e40;--mu:#a9a5c4;--g:linear-gradient(135deg,#ff5d7a,#ffb347);--ok:#35e0b0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--s1);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header b{font-size:18px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{padding:7px 13px;border-radius:14px;background:none;border:0;color:var(--mu);font:inherit;font-weight:600;cursor:pointer}
+nav button.on{background:#fff;color:#111}main{max-width:1100px;margin:0 auto;padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--s1);border-radius:14px;padding:14px}.kpi b{display:block;font-size:26px}.kpi span{color:var(--mu);font-size:13px}.kpi.warn b{color:#ffb347}
+table{width:100%;border-collapse:collapse;background:var(--s1);border-radius:14px;overflow:hidden}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #ffffff12;font-size:14px;vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:12px;text-transform:uppercase}tr:last-child td{border:0}
+button.b,select,input,textarea{font:inherit;color:#fff;background:var(--s2);border:0;border-radius:9px;padding:6px 11px}button.b{cursor:pointer;font-weight:700}button.b.p{background:var(--g);color:#2a1200}button.b.r{background:#ff3b30}
+.row{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap;align-items:center}.pill{padding:2px 9px;border-radius:10px;background:#ffffff1f;font-size:12px;font-weight:700}
+.pill.ok{background:#35e0b0;color:#06382a}.pill.w{background:#ffb347;color:#2a1600}.pill.bad{background:#ff3b30}
+h2{margin:6px 0 14px}.mu{color:var(--mu)}#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#000c;padding:10px 18px;border-radius:12px;display:none;z-index:9}
+dialog{background:var(--s1);color:#fff;border:1px solid #ffffff22;border-radius:16px;padding:20px;max-width:520px;width:92%}dialog::backdrop{background:#000a}
+</style></head><body>
+<header><b>Fame ★ Administration</b><nav id="nav"></nav><span class="mu" id="who" style="margin-left:auto"></span></header>
+<main id="main">Chargement…</main><div id="msg"></div><dialog id="dlg"></dialog>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const xaf=n=>new Intl.NumberFormat('fr-FR').format(n).replace(/[  ]/g,' ')+' FCFA';
+const dt=d=>d?new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'';
+let ME=null,tab='overview',filter='',q='';
+const ALL=[['overview','Tableau de bord'],['users','Comptes'],['payments','Paiements'],['certifications','Certifications'],['reports','Signalements'],['boosts','Boosts'],['catalog','Catalogue'],['audit','Journal']];
+const MOD=['overview','certifications','reports'];
+function say(t){const m=$('#msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',3500)}
+async function api(url,body){const r=await fetch(url,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({}));if(r.status===401){location.href='/auth.html';throw new Error('Connexion requise')}if(!r.ok)throw new Error(j.error||'Erreur');return j}
+function ask(title,fields){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<h3 style="margin-top:0">${esc(title)}</h3>${fields.map((f,i)=>`<p><label class="mu">${esc(f.label)}<br>${f.type==='area'?`<textarea id="f${i}" rows="3" style="width:100%">${esc(f.value||'')}</textarea>`:`<input id="f${i}" style="width:100%" value="${esc(f.value||'')}">`}</label></p>`).join('')}<div class="row" style="justify-content:flex-end"><button class="b" id="no">Annuler</button><button class="b p" id="ok">Valider</button></div>`;
+ d.showModal();$('#no').onclick=()=>{d.close();res(null)};$('#ok').onclick=()=>{const v=fields.map((_,i)=>$('#f'+i).value);d.close();res(v)}})}
+async function act(body,okMsg){try{await api('/api/admin',body);say(okMsg||'Fait');render()}catch(e){say(e.message)}}
+window.A={
+ async role(id,cur){const v=await ask('Rôle (user, moderator, admin)',[{label:'Rôle',value:cur}]);if(v)act({action:'user_role',userId:id,role:v[0].trim()})},
+ async status(id){const v=await ask('Statut (active, limited, suspended)',[{label:'Statut',value:'suspended'},{label:'Motif (journal)',type:'area'}]);if(v)act({action:'user_status',userId:id,status:v[0].trim(),reason:v[1]})},
+ async grant(id){const v=await ask('Offrir une formule',[{label:'Formule (plus ou pro)',value:'plus'},{label:'Jours',value:'30'}]);if(v)act({action:'grant_plan',userId:id,planCode:v[0].trim(),days:+v[1]})},
+ revoke(id){if(confirm('Retirer la formule de ce compte ?'))act({action:'revoke_plan',userId:id})},
+ async over(id){const v=await ask('Surcharge de droits (JSON, vide = aucune)',[{label:'Ex. {"max_video_seconds":150}',type:'area',value:'{}'}]);if(!v)return;let o;try{o=JSON.parse(v[0]||'{}')}catch(e){return say('JSON invalide')}act({action:'set_overrides',userId:id,overrides:o})},
+ async cert(id,d){const v=await ask(d==='approve'?'Valider la demande':'Refuser la demande',[{label:d==='approve'?'Note (facultatif)':'Motif (montré au demandeur)',type:'area'}]);if(v)act({action:'cert_decide',id,decision:d,note:v[0]})},
+ async certRevoke(id){const v=await ask('Retirer la certification',[{label:'Motif',type:'area'}]);if(v)act({action:'cert_revoke',id,note:v[0]})},
+ async pay(id){const v=await ask('Confirmer manuellement ce paiement (vérifie d’abord le relevé de l’opérateur)',[{label:'Référence opérateur',value:''},{label:'Justification',type:'area'}]);if(v)act({action:'payment_confirm',id,providerRef:v[0],reason:v[1]},'Paiement confirmé et achat activé')},
+ boost(id,s){act({action:'boost_status',id,status:s})},
+ async rep(id,r){const v=r==='dismiss'?[''] : await ask(r==='remove_post'?'Retirer la vidéo':'Limiter la diffusion',[{label:'Motif (montré au créateur)',type:'area'}]);if(v)act({action:'report_resolve',id,resolution:r,note:v[0]})},
+ async plan(code,m,y){const v=await ask('Prix de '+code+' (FCFA)',[{label:'Par mois',value:m},{label:'Par an',value:y}]);if(v)act({action:'plan_update',code,fields:{price_month_xaf:+v[0],price_year_xaf:+v[1]}})},
+ async prod(code,p){const v=await ask('Prix de '+code+' (FCFA)',[{label:'Prix',value:p}]);if(v)act({action:'product_update',code,fields:{price_xaf:+v[0]}})},
+ async ent(code,cur){const v=await ask('Droits de la formule '+code+' (JSON)',[{label:'Entitlements',type:'area',value:JSON.stringify(cur,null,1)}]);if(!v)return;let o;try{o=JSON.parse(v[0])}catch(e){return say('JSON invalide')}act({action:'plan_update',code,fields:{entitlements:o}})},
+ go(t){tab=t;filter='';q='';render()},setF(v){filter=v;render()},search(){q=$('#q').value;render()}
+};
+const pill=s=>`<span class="pill ${['succeeded','active','approved','actioned'].includes(s)?'ok':['pending','submitted','pending_payment','open','limited','paused'].includes(s)?'w':['failed','mismatch','rejected','suspended','removed','cancelled'].includes(s)?'bad':''}">${esc(s)}</span>`;
+const sel=(opts)=>`<select onchange="A.setF(this.value)">${opts.map(([v,l])=>`<option value="${v}" ${filter===v?'selected':''}>${l}</option>`).join('')}</select>`;
+const tbl=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')||`<tr><td colspan="${h.length}" class="mu">Rien à afficher.</td></tr>`}</table>`;
+const B=(l,fn,c='')=>`<button class="b ${c}" onclick="${fn}">${l}</button> `;
+async function render(){
+ const main=$('#main');
+ try{
+  const qs={overview:'',users:'&q='+encodeURIComponent(q),payments:'&status='+filter,certifications:'&status='+(filter||'submitted'),boosts:'&status='+filter,reports:'&status='+(filter||'open'),catalog:'',audit:''}[tab];
+  const d=await api('/api/admin?type='+tab+qs);ME=d.me;$('#who').textContent='@'+ME.handle+' · '+ME.role;
+  $('#nav').innerHTML=ALL.filter(([k])=>ME.role==='admin'||MOD.includes(k)).map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="A.go('${k}')">${l}</button>`).join('');
+  let h='';
+  if(tab==='overview'){
+   const k=(n,l,w)=>`<div class="kpi ${w&&n?'warn':''}"><b>${n}</b><span>${l}</span></div>`;
+   h=`<h2>Tableau de bord</h2><div class="kpis">${k(d.users,'Comptes')}${k(d.new_users_7d,'Nouveaux (7 j)')}${k(d.posts,'Publications actives')}${k(xaf(d.revenue_30d),'Revenus 30 j')}${k(d.active_boosts,'Boosts actifs')}${k(d.pending_certifications,'Certifications à examiner',1)}${k(d.open_reports,'Signalements ouverts',1)}${k(d.pending_payments,'Paiements en attente')}${k(d.mismatched_payments,'Paiements en anomalie',1)}</div>
+   <h3>Abonnés actifs</h3>${tbl(['Formule','Comptes'],(d.subscriptions||[]).map(s=>`<tr><td>${esc(s.plan_code)}</td><td>${s.n}</td></tr>`))}<h3>Revenus 30 j par type</h3>${tbl(['Type','Montant'],(d.revenueByPurpose||[]).map(s=>`<tr><td>${esc(s.purpose)}</td><td>${xaf(s.xaf)}</td></tr>`))}`;
+  }else if(tab==='users'){
+   h=`<h2>Comptes</h2><div class="row"><input id="q" placeholder="Pseudo, e-mail ou nom" value="${esc(q)}" onkeydown="if(event.key==='Enter')A.search()"><button class="b p" onclick="A.search()">Chercher</button></div>`+tbl(['Compte','Rôle','Statut','Formule','Inscrit',''],d.users.map(u=>`<tr><td><b>@${esc(u.handle)}</b>${u.verified?' ★':''}<br><span class="mu">${esc(u.email||'')}</span></td><td>${esc(u.role)}</td><td>${pill(u.status)}</td><td>${esc(u.plan||'gratuit')}</td><td>${dt(u.created_at)}</td><td>${B('Rôle',`A.role('${u.id}','${u.role}')`)}${B('Statut',`A.status('${u.id}')`)}${B('Offrir',`A.grant('${u.id}')`,'p')}${B('Retirer plan',`A.revoke('${u.id}')`)}${B('Droits',`A.over('${u.id}')`)}</td></tr>`));
+  }else if(tab==='payments'){
+   h=`<h2>Paiements</h2><div class="row">${sel([['','Tous'],['pending','En attente'],['succeeded','Réussis'],['failed','Échoués'],['mismatch','Anomalies'],['expired','Expirés']])}</div>`+tbl(['Date','Compte','Achat','Montant','Opérateur','Statut',''],d.payments.map(p=>`<tr><td>${dt(p.created_at)}</td><td>@${esc(p.handle)}</td><td>${esc(p.purpose)} ${esc(p.plan_code||p.product_code||'')}</td><td>${xaf(p.amount_xaf)}</td><td>${esc(p.operator)}<br><span class="mu">${esc(p.msisdn)}</span></td><td>${pill(p.status)}${p.failure_reason?`<br><span class="mu">${esc(p.failure_reason)}</span>`:''}</td><td>${['pending','mismatch','failed','expired'].includes(p.status)?B('Confirmer',`A.pay('${p.id}')`,'p'):''}</td></tr>`));
+  }else if(tab==='certifications'){
+   h=`<h2>Certifications</h2><div class="row">${sel([['submitted','À examiner'],['approved','Validées (à payer)'],['active','Actives'],['rejected','Refusées'],['revoked','Retirées']])}</div>`+tbl(['Demande','Preuves','Activité',''],d.certifications.map(c=>`<tr><td><b>${esc(c.public_name)}</b> (@${esc(c.handle)})<br><span class="mu">${esc(c.category)} · ${dt(c.created_at)}</span><br>${pill(c.status)}${c.review_note?`<br><span class="mu">${esc(c.review_note)}</span>`:''}</td><td>${(c.links||[]).map(l=>`<a style="color:#8f7cff" target="_blank" rel="noopener noreferrer" href="${esc(l)}">${esc(l)}</a>`).join('<br>')}<br><span class="mu">${esc(c.note)}</span></td><td>${c.posts} vidéos<br>${c.followers} abonnés</td><td>${c.status==='submitted'?B('Valider',`A.cert('${c.id}','approve')`,'p')+B('Refuser',`A.cert('${c.id}','reject')`,'r'):''}${c.status==='active'&&ME.role==='admin'?B('Retirer',`A.certRevoke('${c.id}')`,'r'):''}</td></tr>`));
+  }else if(tab==='reports'){
+   h=`<h2>Signalements</h2><div class="row">${sel([['open','Ouverts'],['actioned','Traités'],['dismissed','Classés']])}</div>`+tbl(['Date','Cible','Motif','Statut',''],d.reports.map(r=>`<tr><td>${dt(r.created_at)}<br><span class="mu">par ${esc(r.reporter||'?')}</span></td><td>${esc(r.target_type)}${r.post_caption?`<br>« ${esc(r.post_caption)} » ${pill(r.post_status)}`:''}</td><td>code ${r.reason_code}<br><span class="mu">${esc(r.details||'')}</span></td><td>${pill(r.status)}<br><span class="mu">${esc(r.resolution||'')}</span></td><td>${r.status==='open'?B('Classer',`A.rep('${r.id}','dismiss')`)+(r.target_type==='post'?B('Limiter',`A.rep('${r.id}','limit_post')`)+B('Retirer',`A.rep('${r.id}','remove_post')`,'r'):''):''}</td></tr>`));
+  }else if(tab==='boosts'){
+   h=`<h2>Boosts</h2><div class="row">${sel([['','Tous'],['active','Actifs'],['paused','En pause'],['completed','Terminés'],['pending_payment','À payer']])}</div>`+tbl(['Compte','Vidéo','Livraison','Statut',''],d.boosts.map(b=>`<tr><td>@${esc(b.handle)}</td><td>${esc(b.caption)}</td><td>${b.impressions_delivered} / ${b.impressions_target}<br><span class="mu">${xaf(b.price_xaf)}</span></td><td>${pill(b.status)}</td><td>${b.status==='active'?B('Pause',`A.boost('${b.id}','paused')`):b.status==='paused'?B('Reprendre',`A.boost('${b.id}','active')`):''}${['active','paused'].includes(b.status)?B('Annuler',`A.boost('${b.id}','cancelled')`,'r'):''}</td></tr>`));
+  }else if(tab==='catalog'){
+   h=`<h2>Catalogue</h2>`+tbl(['Formule','Mois','An','Droits',''],d.plans.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="mu">${esc(p.code)}</span></td><td>${xaf(p.price_month_xaf)}</td><td>${xaf(p.price_year_xaf)}</td><td class="mu" style="max-width:340px;font-size:12px">${esc(JSON.stringify(p.entitlements))}</td><td>${p.code==='free'?'':B('Prix',`A.plan('${p.code}',${p.price_month_xaf},${p.price_year_xaf})`)}${B('Droits',`A.ent('${p.code}',${esc(JSON.stringify(p.entitlements)).replace(/&quot;/g,'&quot;')})`)}</td></tr>`))+`<h3>Produits</h3>`+tbl(['Produit','Type','Prix',''],d.products.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="mu">${esc(p.code)}</span></td><td>${esc(p.kind)}</td><td>${xaf(p.price_xaf)}</td><td>${B('Prix',`A.prod('${p.code}',${p.price_xaf})`)}</td></tr>`));
+  }else if(tab==='audit'){
+   h=`<h2>Journal des actions</h2>`+tbl(['Date','Admin','Action','Cible','Détail'],d.audit.map(a=>`<tr><td>${dt(a.created_at)}</td><td>@${esc(a.handle||'?')}</td><td>${esc(a.action)}</td><td>${esc(a.target_type||'')} ${esc((a.target_id||'').slice(0,8))}</td><td class="mu" style="font-size:12px">${esc(JSON.stringify(a.detail))}</td></tr>`));
+  }
+  main.innerHTML=h;
+ }catch(e){main.innerHTML=`<p>${esc(e.message)}</p>${e.message.includes('réservé')?'<p class="mu">Ce compte n’a pas de rôle d’administration. Voir DOCUMENTATION-MONETISATION.md (npm run make-admin).</p>':''}`}
+}
+render();
+})();
+</script></body></html>

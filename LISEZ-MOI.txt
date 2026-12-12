@@ -1,10 +1,7 @@
-FAME 1.1.1 — PROJET COMPLET
-===========================
-Décompresse toute l'archive à la racine du dépôt FAME en conservant les dossiers et chemins.
+FAME - Correctif de déconnexion V3
 
-Lis impérativement INSTALLATION_FAME_COMPLETE.txt avant le déploiement.
-Ne remplace pas les variables secrètes et ne publie jamais .env.local.
+Copiez ce fichier index.html directement dans le dossier Fame-PWA en remplaçant l'ancien.
+Le fichier est à la racine du ZIP pour éviter un dossier imbriqué.
+Puis déployez avec : npx.cmd vercel@latest --prod
 
-Pour déployer après avoir connecté Vercel Blob :
-  npm.cmd install
-  npx.cmd vercel --prod
+Le bouton Déconnexion apparaît directement en haut de l'onglet Profil.

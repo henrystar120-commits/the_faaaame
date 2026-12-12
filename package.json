@@ -1,6 +1,6 @@
 {
   "name": "fame-pwa",
-  "version": "1.1.1",
+  "version": "2.0.0-ftid",
   "private": true,
   "engines": {
     "node": ">=20"
@@ -11,6 +11,10 @@
     "@vercel/blob": "2.9.0"
   },
   "scripts": {
-    "reset:publications": "node scripts/reset-all-publications.js"
+    "dev": "node serveur/dev-server.js",
+    "sql": "node serveur/export-sql.js",
+    "migrate": "node serveur/migrate.js",
+    "make-admin": "node serveur/make-admin.js",
+    "test": "bash tests/run.sh"
   }
 }

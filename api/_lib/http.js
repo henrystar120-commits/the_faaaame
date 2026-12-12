@@ -17,4 +17,22 @@ function setSessionCookie(res, token, remember) {
 }
 function clearSessionCookie(res) { res.setHeader('Set-Cookie','fame_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'); }
 function validEmail(v) { return typeof v==='string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length<=254; }
-module.exports={send,readCookie,tokenHash,newToken,setSessionCookie,clearSessionCookie,validEmail};
+async function rawBody(req) {
+  if (typeof req.rawBody === 'string') return req.rawBody;
+  const chunks = []; let size = 0;
+  for await (const c of req) { size += c.length; if (size > 1e6) throw Object.assign(new Error('Corps trop volumineux'), { status: 413 }); chunks.push(c); }
+  return Buffer.concat(chunks).toString('utf8');
+}
+async function readJson(req) {
+  if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) return req.body;
+  const raw = typeof req.body === 'string' ? req.body : await rawBody(req);
+  if (!raw) return {};
+  try { return JSON.parse(raw); } catch (e) { throw Object.assign(new Error('JSON invalide'), { status: 400 }); }
+}
+function query(req) {
+  if (req.query) return req.query;
+  return Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+}
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const isUuid = v => UUID_RE.test(String(v || ''));
+module.exports={rawBody,readJson,query,isUuid,send,readCookie,tokenHash,newToken,setSessionCookie,clearSessionCookie,validEmail};

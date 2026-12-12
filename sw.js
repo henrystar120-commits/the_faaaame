@@ -1,6 +1,6 @@
 /* Fame ★ : service worker (hors ligne). Change VERSION à chaque mise en ligne. */
-const VERSION = 'fame-v5-complete-1.1.1-video-fix';
-const CORE = ['./', 'auth.html', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'confidentialite.html', 'conditions.html', 'regles.html'];
+const VERSION = 'fame-v5-premium';
+const CORE = ['./', 'auth.html', 'index.html', 'premium.css', 'premium.js', 'editor.js', 'webm-fix.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'confidentialite.html', 'conditions.html', 'regles.html'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
@@ -26,11 +26,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Never cache authenticated API responses (feed, messages, profile, etc.).
-  if (url.origin === location.origin && url.pathname.startsWith('/api/')) {
-    e.respondWith(fetch(req));
-    return;
-  }
+  // Jamais de cache pour l'API (paiements, fil, stats) ni pour l'administration ni pour le stockage externe
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
 
   // Pages : réseau d'abord, copie en cache si hors ligne
   if (req.mode === 'navigate') {

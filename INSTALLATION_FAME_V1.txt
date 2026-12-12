@@ -1,10 +1,60 @@
-FAME — NOTE HISTORIQUE
-======================
-Ce fichier décrit une ancienne version du projet. Il ne décrit plus la limite média actuelle.
+FAME — MISE À JOUR SOCIALE F&T DATABASE V1
+============================================
 
-Pour l'installation et les formats vidéo actuels, suivre exclusivement :
-INSTALLATION_FAME_COMPLETE.txt
+Cette mise à jour part du projet reçu dans « FAME-AUTH-DEPLOY (2).zip ».
+Elle conserve l'interface et les routes d'authentification existantes.
+Les dossiers imbriqués, .env.local et les fichiers .vercel ne sont pas inclus.
 
-Version actuelle : FAME 1.1.1
-Vidéos : MP4, WebM, MOV, M4V, jusqu'à 100 Mo via Vercel Blob.
-Base de données : F&T DATABASE.
+FONCTIONS CONNECTÉES
+-------------------
+1. Publications : écriture en PostgreSQL, visibilité public / abonnés / privé.
+2. Likes : ajout/retrait persistant par compte.
+3. Commentaires : lecture et publication persistantes.
+4. Abonnements : ajout/retrait persistant.
+5. Notifications : générées pour likes, commentaires, abonnements et messages.
+6. Messagerie : conversations persistantes entre comptes FAME.
+
+STOCKAGE DES MÉDIAS
+-------------------
+Les médias sélectionnés sont enregistrés dans PostgreSQL sous forme de données
+encodées. Pour éviter les limites de taille des fonctions serverless, la limite
+est de 2,2 Mo par fichier. Les formats acceptés sont JPEG, PNG, WebP, GIF et MP4.
+Les fichiers plus volumineux doivent être hébergés sur un stockage objet externe
+avant d'être publiés. Aucun stockage objet externe n'est configuré par ce ZIP.
+
+INSTALLATION
+------------
+1. Fais une copie de sauvegarde de ton dossier Fame-PWA.
+2. Décompresse le ZIP directement dans :
+   Downloads\FAME-AUTH-DEPLOY\Fame-PWA
+3. Accepte le remplacement des fichiers fournis.
+4. Ne supprime surtout pas ton .env.local local ni le dossier .vercel existant.
+   Ils ne sont volontairement pas inclus dans le ZIP.
+5. Ouvre PowerShell et lance :
+
+   cd "$HOME\Downloads\FAME-AUTH-DEPLOY\Fame-PWA"
+   npx.cmd vercel@latest --prod
+
+MIGRATION DE BASE
+-----------------
+Les tables fame_posts, fame_post_likes, fame_post_comments, fame_follows,
+fame_notifications et fame_messages sont créées automatiquement au premier
+appel authentifié de /api/social. Aucune table existante n'est supprimée.
+Les comptes et sessions fame_users / fame_sessions sont conservés.
+
+TESTS APRÈS DÉPLOIEMENT
+----------------------
+- Publier un texte, actualiser, puis vérifier qu'il reste visible.
+- Tester un like et son retrait.
+- Publier puis relire un commentaire.
+- Suivre un autre compte FAME puis actualiser.
+- Envoyer un message à un compte ayant publié sur FAME.
+- Vérifier les notifications reçues par le compte destinataire.
+- Se déconnecter puis se reconnecter et vérifier la persistance.
+
+IMPORTANT
+---------
+Le code et la syntaxe JavaScript ont été vérifiés localement. La connexion réelle
+à Neon, les permissions SQL, les interactions multi-comptes et le stockage des
+médias doivent encore être validés après déploiement avec deux comptes de test.
+Ne considère pas la mise en production comme validée avant ces essais.

@@ -4,11 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0a18">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Fame">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Connexion · Fame ★</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -343,9 +338,6 @@ function success(){
   setTimeout(() => $('#ok').classList.add('on'), 350);
   setTimeout(() => fx.remove(), 1600);
   if (FAME_AUTH.redirect) setTimeout(() => location.href = FAME_AUTH.redirect, FAME_AUTH.delay);
-}
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
- window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }
 </script>
 </body>
