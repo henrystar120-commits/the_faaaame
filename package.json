@@ -11,10 +11,6 @@
     "@vercel/blob": "2.9.0"
   },
   "scripts": {
-    "dev": "node serveur/dev-server.js",
-    "sql": "node serveur/export-sql.js",
-    "migrate": "node serveur/migrate.js",
-    "make-admin": "node serveur/make-admin.js",
-    "test": "bash tests/run.sh"
+    "reset:publications": "node --env-file=.env.local scripts/reset-all-publications.js"
   }
 }
